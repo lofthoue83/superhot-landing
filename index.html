@@ -1,9 +1,17 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="light-mode">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Superhot — AI Website Builder für Agenturen</title>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-H28HHTZL79"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-H28HHTZL79');
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
@@ -594,26 +602,217 @@ img { display: block; max-width: 100%; }
   100% { transform: translateX(300%); }
 }
 
-/* ========== CUSTOM CURSOR ========== */
+/* ========== CUSTOM CURSOR (FILLED FLAME — 5 VARIANTS) ========== */
 .cursor-dot {
-  width: 8px; height: 8px;
-  background: var(--accent);
-  border-radius: 50%; position: fixed; top: 0; left: 0;
+  position: fixed; top: 0; left: 0;
   pointer-events: none; z-index: 99997;
   will-change: left, top;
-  mix-blend-mode: difference;
-  transition: width 0.2s, height 0.2s, margin 0.2s;
+  width: 26px; height: 34px;
+  transform: translate(-50%, -50%);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease, width 0.3s ease, height 0.3s ease;
+  filter: none;
 }
+/* V9 fire glow when active */
+.cursor-dot:has(.flame-v9.active) {
+  filter: drop-shadow(0 0 6px rgba(249,115,22,0.4));
+}
+.cursor-dot.hovering:has(.flame-v9.active) {
+  filter: drop-shadow(0 0 14px rgba(249,115,22,0.6)) drop-shadow(0 0 24px rgba(239,68,68,0.3));
+}
+.flame-variant {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  animation: flameIdle 2s ease-in-out infinite;
+}
+.flame-variant.active { opacity: 1; }
+
+/* Default state: hide flame SVGs, show dot */
+.cursor-dot .flame-variant { opacity: 0 !important; }
+.cursor-dot::before {
+  content: '';
+  display: block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: dotColorShift 8s ease-in-out infinite;
+}
+@keyframes dotColorShift {
+  0%   { background: #6366f1; }
+  20%  { background: #818cf8; }
+  40%  { background: #a78bfa; }
+  60%  { background: #8b5cf6; }
+  80%  { background: #7c3aed; }
+  100% { background: #6366f1; }
+}
+/* Hovering: hide dot, show flame */
+.cursor-dot.hovering .flame-variant.active { opacity: 1 !important; }
+.cursor-dot.hovering::before { opacity: 0; transform: translateX(-50%) scale(0); }
+@keyframes flameIdle {
+  0%   { transform: scaleX(1)    scaleY(1)    rotate(0deg)   translateX(0); }
+  12%  { transform: scaleX(0.93) scaleY(1.07) rotate(-4deg)  translateX(-2px); }
+  25%  { transform: scaleX(1.05) scaleY(0.95) rotate(3deg)   translateX(1.5px); }
+  37%  { transform: scaleX(0.95) scaleY(1.05) rotate(-2.5deg) translateX(-1px); }
+  50%  { transform: scaleX(1.04) scaleY(0.96) rotate(4.5deg) translateX(2px); }
+  62%  { transform: scaleX(0.92) scaleY(1.08) rotate(-3.5deg) translateX(-1.5px); }
+  75%  { transform: scaleX(1.06) scaleY(0.94) rotate(2deg)   translateX(1px); }
+  87%  { transform: scaleX(0.96) scaleY(1.04) rotate(-3deg)  translateX(-2px); }
+  100% { transform: scaleX(1)    scaleY(1)    rotate(0deg)   translateX(0); }
+}
+/* Stagger each variant with different durations for organic feel */
+.flame-v1 { animation-duration: 1.8s; }
+.flame-v2 { animation-duration: 2.1s; animation-delay: -0.5s; }
+.flame-v3 { animation-duration: 1.6s; animation-delay: -0.9s; }
+.flame-v4 { animation-duration: 2.0s; animation-delay: -0.3s; }
+.flame-v5 { animation-duration: 1.9s; animation-delay: -0.7s; }
+
+/* HOVER — flame mode: reposition to flame anchor + glow */
+.cursor-dot.hovering {
+  transform: translate(-50%, -90%) scale(1.5);
+  filter: drop-shadow(0 -4px 12px rgba(236,72,153,0.5)) drop-shadow(0 0 20px rgba(168,85,247,0.25));
+}
+
+/* Ring: only visible on hover */
+.cursor-ring { opacity: 0; }
+.cursor-ring.hovering { opacity: 0.9; }
+
+/* ===== TARGET VARIANT ANIMATIONS ===== */
+/* Targets: override flame idle — bigger, centered */
+.target-variant {
+  animation: none !important;
+  transform-origin: 50% 50% !important;
+  width: 180% !important;
+  height: 180% !important;
+  top: -40% !important;
+  left: -40% !important;
+}
+/* Outer ring: slow spin clockwise */
+.target-ring-outer {
+  animation: targetSpinCW 12s linear infinite;
+  transform-origin: 16px 16px;
+}
+/* Reverse ring: counter-clockwise */
+.target-ring-outer-rev {
+  animation: targetSpinCCW 8s linear infinite;
+  transform-origin: 16px 16px;
+}
+/* Mid ring: gentle breathe */
+.target-ring-mid {
+  animation: targetBreathe 3s ease-in-out infinite;
+  transform-origin: 16px 16px;
+}
+/* Inner ring: subtle counter-spin */
+.target-ring-inner {
+  animation: targetSpinCCW 16s linear infinite;
+  transform-origin: 16px 16px;
+}
+/* Core: pulse glow */
+.target-core {
+  animation: targetCorePulse 2s ease-in-out infinite;
+  transform-origin: 16px 16px;
+}
+/* Core pulse ring (V8) */
+.target-core-pulse {
+  animation: targetPulseRing 2.5s ease-out infinite;
+  transform-origin: 16px 16px;
+}
+/* Diamond (V7): slow rotate */
+.target-diamond {
+  animation: targetDiamondSpin 6s linear infinite;
+  transform-origin: 16px 16px;
+}
+@keyframes targetSpinCW {
+  to { transform: rotate(360deg); }
+}
+@keyframes targetSpinCCW {
+  to { transform: rotate(-360deg); }
+}
+@keyframes targetBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.08); opacity: 0.8; }
+}
+@keyframes targetCorePulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.3); opacity: 0.6; }
+}
+@keyframes targetPulseRing {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+@keyframes targetDiamondSpin {
+  0% { transform: rotate(45deg); }
+  100% { transform: rotate(405deg); }
+}
+
+/* Hover: targets scale up smoothly, speed up rotations */
+.cursor-dot.hovering .target-variant .target-ring-outer { animation-duration: 4s; }
+.cursor-dot.hovering .target-variant .target-ring-outer-rev { animation-duration: 3s; }
+.cursor-dot.hovering .target-variant .target-ring-inner { animation-duration: 6s; }
+.cursor-dot.hovering .target-variant .target-core { animation-duration: 0.8s; }
+.cursor-dot.hovering .target-variant .target-core-pulse { animation-duration: 1s; }
+.cursor-dot.hovering .target-variant .target-diamond { animation-duration: 2s; }
+
+/* Sparkle orbit rotation */
+.sparkle-orbit {
+  animation: targetSpinCW 10s linear infinite;
+  transform-origin: 16px 16px;
+}
+.sparkle-orbit-rev {
+  animation: targetSpinCCW 14s linear infinite;
+  transform-origin: 16px 16px;
+}
+.sparkle-lines {
+  animation: targetSpinCW 20s linear infinite;
+  transform-origin: 16px 16px;
+}
+/* Hover: speed up sparkle orbits */
+.cursor-dot.hovering .sparkle-orbit { animation-duration: 3s; }
+.cursor-dot.hovering .sparkle-orbit-rev { animation-duration: 4s; }
+.cursor-dot.hovering .sparkle-lines { animation-duration: 6s; }
+.cursor-dot.hovering .flame-variant {
+  animation: flameHover 0.7s ease-in-out infinite;
+}
+@keyframes flameHover {
+  0%   { transform: scaleX(1)    scaleY(1)    rotate(0deg)   translateX(0); }
+  15%  { transform: scaleX(0.88) scaleY(1.12) rotate(-6deg)  translateX(-3px); }
+  30%  { transform: scaleX(1.1)  scaleY(0.9)  rotate(5deg)   translateX(2.5px); }
+  45%  { transform: scaleX(0.9)  scaleY(1.1)  rotate(-5deg)  translateX(-2px); }
+  60%  { transform: scaleX(1.08) scaleY(0.92) rotate(6deg)   translateX(3px); }
+  75%  { transform: scaleX(0.87) scaleY(1.13) rotate(-4deg)  translateX(-2.5px); }
+  90%  { transform: scaleX(1.06) scaleY(0.94) rotate(3deg)   translateX(1.5px); }
+  100% { transform: scaleX(1)    scaleY(1)    rotate(0deg)   translateX(0); }
+}
+.cursor-dot.hovering .flame-variant {
+  animation-duration: 1s !important;
+}
+
+/* Ring = soft glow */
 .cursor-ring {
-  width: 36px; height: 36px;
-  border: 1.5px solid rgba(99,102,241,0.5);
-  border-radius: 50%; position: fixed; top: 0; left: 0;
+  position: fixed; top: 0; left: 0;
   pointer-events: none; z-index: 99996;
   will-change: left, top;
-  transition: width 0.3s, height 0.3s, border-color 0.3s;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 70%);
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translate(-50%, -50%);
+  opacity: 0.4;
 }
-.cursor-dot.hovering { width: 20px; height: 20px; margin-left: -6px; margin-top: -6px; }
-.cursor-ring.hovering { width: 50px; height: 50px; border-color: var(--accent); }
+.cursor-ring.hovering {
+  width: 60px; height: 60px;
+  background: radial-gradient(circle, rgba(168,85,247,0.12) 0%, rgba(236,72,153,0.04) 50%, transparent 70%);
+  opacity: 0.9;
+}
+
+/* Kill default cursor everywhere */
+body, a, button, [onclick], .carousel-3d-item, .device-frame, .bento-card,
+.pricing-card, .testimonial-card, .showcase-card, .faq-question, .demo-stat { cursor: none !important; }
 
 /* ========== GRAIN OVERLAY ========== */
 .grain {
@@ -913,11 +1112,8 @@ html.light-mode .hero-v1 .hero-video-overlay {
   transition: all var(--transition);
   cursor: pointer;
 }
-/* Hide video element when no source */
-.hero-variant video[src=""] { display: none; }
-.hero-variant video:not([src=""]) ~ .fallback-bg,
-.hero-variant video:not([src=""]) ~ .video-placeholder,
-.hero-variant video:not([src=""]) ~ .screen-placeholder { display: none; }
+/* Hide fallback when video has a real source child */
+.hero-variant video.no-src { display: none; }
 
 /* ===== V3: SPLIT EDITORIAL — Text Left, Device Right ===== */
 .hero-v3 {
@@ -998,6 +1194,286 @@ html.light-mode .hero-v1 .hero-video-overlay {
 @keyframes accentSlide {
   0% { background-position: 0% 50%; }
   100% { background-position: 200% 50%; }
+}
+
+/* ===== 3D CAROUSEL ===== */
+.carousel-3d {
+  width: 100%; max-width: 520px;
+  perspective: 1200px;
+  position: relative;
+  padding-bottom: 2rem;
+}
+.carousel-3d-ring {
+  width: 100%;
+  height: 360px;
+  position: relative;
+  transform-style: preserve-3d;
+}
+.carousel-3d-item {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0; left: 0;
+  backface-visibility: hidden;
+  transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.35;
+  filter: blur(2px) brightness(0.7);
+  pointer-events: none;
+}
+.carousel-3d-item.active {
+  opacity: 1;
+  filter: blur(0) brightness(1);
+  pointer-events: auto;
+  z-index: 10;
+}
+/* Positions: front, right, back, left */
+.carousel-3d-item[data-pos="front"] {
+  transform: rotateY(0deg) translateZ(280px) scale(1);
+  opacity: 1; filter: blur(0) brightness(1);
+  z-index: 10;
+  cursor: pointer;
+}
+.carousel-3d-item[data-pos="front"] .device-frame {
+  cursor: pointer;
+}
+.carousel-3d-item[data-pos="front"] .device-bar {
+  cursor: pointer;
+}
+.carousel-3d-item[data-pos="right"] {
+  transform: rotateY(90deg) translateZ(280px) scale(0.8);
+  opacity: 0.4; filter: blur(2px) brightness(0.6);
+  z-index: 5;
+}
+.carousel-3d-item[data-pos="back"] {
+  transform: rotateY(180deg) translateZ(280px) scale(0.6);
+  opacity: 0.15; filter: blur(4px) brightness(0.4);
+  z-index: 1;
+}
+.carousel-3d-item[data-pos="left"] {
+  transform: rotateY(-90deg) translateZ(280px) scale(0.8);
+  opacity: 0.4; filter: blur(2px) brightness(0.6);
+  z-index: 5;
+}
+.carousel-3d-item .device-frame {
+  width: 100%; height: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  display: flex; flex-direction: column;
+}
+.carousel-3d-item[data-pos="front"] .device-frame {
+  box-shadow: 0 30px 80px rgba(0,0,0,0.2), 0 0 40px rgba(99,102,241,0.06);
+}
+.carousel-3d-item .device-bar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0.6rem 0.8rem;
+  background: rgba(0,0,0,0.03);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  height: 36px;
+}
+.carousel-3d-item .device-label {
+  margin-left: auto;
+  font-size: 0.6rem; font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+.carousel-3d-item .device-screen {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  background: #000;
+}
+/* Transparent click layer over iframe so clicks go to JS, not iframe */
+.carousel-3d-item .device-screen::after {
+  content: '';
+  position: absolute; inset: 0;
+  z-index: 2;
+  cursor: none !important;
+}
+/* Entire carousel item triggers hover */
+.carousel-3d-item[data-pos="front"] .device-screen::after,
+.carousel-3d-item[data-pos="front"] .device-bar,
+.carousel-3d-item[data-pos="front"] .device-frame { cursor: none !important; }
+.carousel-3d-item .device-screen video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+}
+
+/* Dots */
+.carousel-3d-dots {
+  display: flex; justify-content: center; gap: 8px;
+  margin-top: 1.5rem;
+}
+.c3d-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--border);
+  border: none; padding: 0;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.c3d-dot.active {
+  background: var(--accent);
+  transform: scale(1.4);
+}
+
+/* ===== VIDEO EXPANDED OVERLAY ===== */
+.video-overlay-bg {
+  position: fixed; inset: 0; z-index: 99990;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  cursor: pointer;
+}
+.video-overlay-bg.open { opacity: 1; visibility: visible; }
+
+.video-expanded {
+  position: fixed; z-index: 99991;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  width: min(90vw, 960px);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 40px 120px rgba(0,0,0,0.5), 0 0 60px rgba(99,102,241,0.08);
+  opacity: 0; visibility: hidden;
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.video-expanded.open {
+  opacity: 1; visibility: visible;
+  transform: translate(-50%, -50%) scale(1);
+}
+.video-expanded .ve-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0.7rem 1rem;
+  background: rgba(0,0,0,0.04);
+  border-bottom: 1px solid var(--border);
+}
+.video-expanded .ve-dot { width: 10px; height: 10px; border-radius: 50%; }
+.video-expanded .ve-dot:nth-child(1) { background: #ff5f57; }
+.video-expanded .ve-dot:nth-child(2) { background: #febc2e; }
+.video-expanded .ve-dot:nth-child(3) { background: #28c840; }
+.video-expanded .ve-title {
+  flex: 1; margin-left: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem; font-weight: 600;
+  color: var(--text-primary);
+}
+.video-expanded .ve-controls {
+  display: flex; gap: 0.4rem; align-items: center;
+}
+.video-expanded .ve-btn {
+  width: 32px; height: 32px;
+  border-radius: 6px;
+  background: rgba(0,0,0,0.06);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.video-expanded .ve-btn:hover {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.video-expanded .ve-screen {
+  position: relative;
+  background: #000;
+  aspect-ratio: 16/9;
+}
+.video-expanded .ve-screen video {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+
+/* ===== GALLERY STYLE B: STACKED CARDS (Tinder-swipe 3D) ===== */
+.gallery-stacked .carousel-3d-ring { transform-style: flat; }
+.gallery-stacked .carousel-3d-item {
+  transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center center;
+}
+.gallery-stacked .carousel-3d-item[data-pos="front"] {
+  transform: translateY(0) scale(1);
+  opacity: 1; filter: blur(0) brightness(1); z-index: 40;
+}
+.gallery-stacked .carousel-3d-item[data-pos="front"] .device-frame {
+  box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+}
+.gallery-stacked .carousel-3d-item[data-pos="right"] {
+  transform: translateY(-14px) scale(0.93);
+  opacity: 0.85; filter: blur(0) brightness(0.92); z-index: 30;
+}
+.gallery-stacked .carousel-3d-item[data-pos="back"] {
+  transform: translateY(-28px) scale(0.86);
+  opacity: 0.6; filter: blur(0) brightness(0.8); z-index: 20;
+}
+.gallery-stacked .carousel-3d-item[data-pos="left"] {
+  transform: translateY(80px) translateX(40px) scale(0.7) rotateZ(6deg);
+  opacity: 0; filter: blur(4px); z-index: 10;
+}
+
+/* ===== GALLERY STYLE C: 3D CUBE ===== */
+.gallery-cube .carousel-3d-ring {
+  transform-style: preserve-3d;
+  width: 100%; height: 340px;
+}
+.gallery-cube .carousel-3d-item {
+  transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gallery-cube .carousel-3d-item[data-pos="front"] {
+  transform: rotateY(0deg) translateZ(170px);
+  opacity: 1; filter: blur(0) brightness(1); z-index: 10;
+}
+.gallery-cube .carousel-3d-item[data-pos="right"] {
+  transform: rotateY(90deg) translateZ(170px);
+  opacity: 0.6; filter: blur(0) brightness(0.7); z-index: 5;
+}
+.gallery-cube .carousel-3d-item[data-pos="back"] {
+  transform: rotateY(180deg) translateZ(170px);
+  opacity: 0; filter: blur(4px) brightness(0.4); z-index: 1;
+}
+.gallery-cube .carousel-3d-item[data-pos="left"] {
+  transform: rotateY(-90deg) translateZ(170px);
+  opacity: 0.6; filter: blur(0) brightness(0.7); z-index: 5;
+}
+
+/* ===== GALLERY STYLE D: COVERFLOW (Apple-style) ===== */
+.gallery-coverflow .carousel-3d-ring {
+  transform-style: preserve-3d;
+  display: flex; align-items: center; justify-content: center;
+}
+.gallery-coverflow .carousel-3d-item {
+  transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  position: absolute;
+}
+.gallery-coverflow .carousel-3d-item[data-pos="front"] {
+  transform: translateX(0) translateZ(60px) rotateY(0deg) scale(1);
+  opacity: 1; filter: blur(0) brightness(1); z-index: 40;
+}
+.gallery-coverflow .carousel-3d-item[data-pos="right"] {
+  transform: translateX(65%) translateZ(-40px) rotateY(-35deg) scale(0.78);
+  opacity: 0.7; filter: blur(0) brightness(0.75); z-index: 20;
+}
+.gallery-coverflow .carousel-3d-item[data-pos="back"] {
+  transform: translateX(110%) translateZ(-120px) rotateY(-50deg) scale(0.6);
+  opacity: 0.3; filter: blur(2px) brightness(0.5); z-index: 10;
+}
+.gallery-coverflow .carousel-3d-item[data-pos="left"] {
+  transform: translateX(-65%) translateZ(-40px) rotateY(35deg) scale(0.78);
+  opacity: 0.7; filter: blur(0) brightness(0.75); z-index: 20;
 }
 
 /* ===== V4: TERMINAL — Typing Animation + Generation ===== */
@@ -1108,6 +1584,11 @@ html.light-mode .hero-v4 .terminal { background: #1a1a2e; }
   overflow: hidden;
   scroll-snap-align: none;
   min-height: auto;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
 }
 .marquee-track {
   display: flex; align-items: center;
@@ -1818,6 +2299,7 @@ html.light-mode .hero-v4 .terminal { background: #1a1a2e; }
 /* ========== FOOTER ========== */
 .footer {
   padding: 3rem clamp(1.5rem, 4vw, 3rem);
+  padding-bottom: 4rem;
   border-top: 1px solid var(--border);
   display: flex; justify-content: space-between; align-items: center;
   font-size: 0.8rem; color: var(--text-muted);
@@ -1892,14 +2374,79 @@ html.light-mode .hero-v4 .terminal { background: #1a1a2e; }
   .comparison-table { font-size: 0.8rem; }
   .comparison-table th, .comparison-table td { padding: 0.8rem; }
   .stats-grid { gap: 2rem; }
-  .hero-v3 { flex-direction: column !important; text-align: center; }
+  .hero-v3 {
+    flex-direction: column !important;
+    text-align: center;
+    padding: 5rem 1.5rem 2rem !important;
+    gap: 1.5rem !important;
+    overflow: hidden !important;
+  }
   .hero-v3 .hero-left { max-width: 100%; }
-  .hero-v3 .hero-right { max-width: 100%; }
-  .hero-v3 .device-frame { transform: none; }
-  .hero-v3 .hero-buttons { justify-content: center; }
+  .hero-v3 .hero-right { max-width: 100%; width: 100%; overflow: hidden; }
+  .hero-v3 .hero-buttons { justify-content: center; flex-direction: column; align-items: center; }
+  .hero-v3 .hero-buttons .btn-primary,
+  .hero-v3 .hero-buttons .btn-outline { width: 100%; max-width: 300px; text-align: center; }
+  .hero-v3 .hero-accent-line { display: none; }
+
+  /* 3D Carousel mobile — flat single-card mode */
+  .carousel-3d {
+    max-width: 100%;
+    perspective: none;
+    overflow: hidden;
+    padding: 0 1rem;
+  }
+  .carousel-3d-ring {
+    height: auto;
+    aspect-ratio: 9/14;
+    max-height: 50vh;
+    transform-style: flat;
+  }
+  .carousel-3d-item {
+    transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  /* Mobile: simple fade/slide, no 3D transforms */
+  .carousel-3d-item[data-pos="front"] {
+    transform: translateX(0) scale(1) !important;
+    opacity: 1 !important; filter: none !important; z-index: 10;
+  }
+  .carousel-3d-item[data-pos="right"] {
+    transform: translateX(110%) scale(0.9) !important;
+    opacity: 0 !important; z-index: 5;
+  }
+  .carousel-3d-item[data-pos="back"] {
+    transform: translateX(-110%) scale(0.9) !important;
+    opacity: 0 !important; z-index: 1;
+  }
+  .carousel-3d-item[data-pos="left"] {
+    transform: translateX(-110%) scale(0.9) !important;
+    opacity: 0 !important; z-index: 5;
+  }
+  /* Device frame 9:16 on mobile */
+  .carousel-3d-item .device-screen {
+    aspect-ratio: 9/14;
+  }
+  .carousel-3d-item .device-frame {
+    border-radius: 16px;
+  }
+
+  /* Video overlay mobile */
+  .video-expanded { width: 95vw; }
+  .video-expanded .ve-screen { aspect-ratio: 9/16; }
   .hero-v2 .hero-browser { width: 95%; }
   .hero-v4 .terminal { width: 95%; }
   .debug-toggle { bottom: 1rem; right: 1rem; }
+}
+
+/* Tablet breakpoint */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .hero-v3 { gap: 2rem !important; }
+  .hero-v3 .hero-right { max-width: 400px; }
+  .carousel-3d { max-width: 400px; }
+  .carousel-3d-ring { height: 300px; }
+  .carousel-3d-item[data-pos="front"] { transform: rotateY(0deg) translateZ(200px) scale(1); }
+  .carousel-3d-item[data-pos="right"] { transform: rotateY(90deg) translateZ(200px) scale(0.75); }
+  .carousel-3d-item[data-pos="back"] { transform: rotateY(180deg) translateZ(200px) scale(0.55); }
+  .carousel-3d-item[data-pos="left"] { transform: rotateY(-90deg) translateZ(200px) scale(0.75); }
 }
 </style>
 </head>
@@ -1922,7 +2469,151 @@ html.light-mode .hero-v4 .terminal { background: #1a1a2e; }
 </div>
 
 <!-- Custom Cursor -->
-<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-dot" id="cursorDot">
+  <!-- V6: Target — spinning outer ring + pulsing core -->
+  <svg class="flame-variant target-variant flame-v6" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="tg1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#6366f1"/>
+        <stop offset="100%" stop-color="#ec4899"/>
+      </linearGradient>
+    </defs>
+    <circle class="target-ring-outer" cx="16" cy="16" r="14" fill="none" stroke="url(#tg1)" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.7"/>
+    <circle class="target-ring-mid" cx="16" cy="16" r="9" fill="none" stroke="url(#tg1)" stroke-width="1.2" opacity="0.75"/>
+    <circle class="target-ring-inner" cx="16" cy="16" r="5" fill="none" stroke="url(#tg1)" stroke-width="1.2" opacity="0.9"/>
+    <circle class="target-core" cx="16" cy="16" r="2.5" fill="url(#tg1)" opacity="1"/>
+    <!-- Crosshair lines -->
+    <line x1="16" y1="0.5" x2="16" y2="7" stroke="url(#tg1)" stroke-width="0.8" opacity="0.5"/>
+    <line x1="16" y1="25" x2="16" y2="31.5" stroke="url(#tg1)" stroke-width="0.8" opacity="0.5"/>
+    <line x1="0.5" y1="16" x2="7" y2="16" stroke="url(#tg1)" stroke-width="0.8" opacity="0.5"/>
+    <line x1="25" y1="16" x2="31.5" y2="16" stroke="url(#tg1)" stroke-width="0.8" opacity="0.5"/>
+  </svg>
+  <!-- V7: Target — double counter-rotating rings + diamond core -->
+  <svg class="flame-variant target-variant flame-v7" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="tg2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#818cf8"/>
+        <stop offset="100%" stop-color="#f472b6"/>
+      </linearGradient>
+    </defs>
+    <circle class="target-ring-outer" cx="16" cy="16" r="14" fill="none" stroke="url(#tg2)" stroke-width="1" stroke-dasharray="3 8" opacity="0.6"/>
+    <circle class="target-ring-outer-rev" cx="16" cy="16" r="11" fill="none" stroke="url(#tg2)" stroke-width="1.2" stroke-dasharray="12 4 2 4" opacity="0.7"/>
+    <circle class="target-ring-inner" cx="16" cy="16" r="6" fill="none" stroke="url(#tg2)" stroke-width="1" opacity="0.8"/>
+    <!-- Diamond core -->
+    <rect class="target-diamond" x="13" y="13" width="6" height="6" rx="0.8" fill="url(#tg2)" opacity="0.9" transform="rotate(45 16 16)"/>
+    <!-- Corner brackets -->
+    <path d="M4 8 L4 4 L8 4" fill="none" stroke="url(#tg2)" stroke-width="1.2" opacity="0.5" stroke-linecap="round"/>
+    <path d="M24 4 L28 4 L28 8" fill="none" stroke="url(#tg2)" stroke-width="1.2" opacity="0.5" stroke-linecap="round"/>
+    <path d="M28 24 L28 28 L24 28" fill="none" stroke="url(#tg2)" stroke-width="1.2" opacity="0.5" stroke-linecap="round"/>
+    <path d="M8 28 L4 28 L4 24" fill="none" stroke="url(#tg2)" stroke-width="1.2" opacity="0.5" stroke-linecap="round"/>
+  </svg>
+  <!-- V8: Target — scope/sniper style with tick marks -->
+  <svg class="flame-variant target-variant flame-v8" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="tg3" x1="0.5" y1="0" x2="0.5" y2="1">
+        <stop offset="0%" stop-color="#a78bfa"/>
+        <stop offset="100%" stop-color="#6366f1"/>
+      </linearGradient>
+    </defs>
+    <circle class="target-ring-outer" cx="16" cy="16" r="14" fill="none" stroke="url(#tg3)" stroke-width="1.2" opacity="0.6"/>
+    <circle class="target-ring-mid" cx="16" cy="16" r="8" fill="none" stroke="url(#tg3)" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.7"/>
+    <!-- Crosshairs -->
+    <line x1="16" y1="1" x2="16" y2="10" stroke="url(#tg3)" stroke-width="0.8" opacity="0.7"/>
+    <line x1="16" y1="22" x2="16" y2="31" stroke="url(#tg3)" stroke-width="0.8" opacity="0.7"/>
+    <line x1="1" y1="16" x2="10" y2="16" stroke="url(#tg3)" stroke-width="0.8" opacity="0.7"/>
+    <line x1="22" y1="16" x2="31" y2="16" stroke="url(#tg3)" stroke-width="0.8" opacity="0.7"/>
+    <!-- Tick marks on crosshairs -->
+    <line x1="14" y1="5" x2="18" y2="5" stroke="url(#tg3)" stroke-width="0.7" opacity="0.5"/>
+    <line x1="14" y1="27" x2="18" y2="27" stroke="url(#tg3)" stroke-width="0.7" opacity="0.5"/>
+    <line x1="5" y1="14" x2="5" y2="18" stroke="url(#tg3)" stroke-width="0.7" opacity="0.5"/>
+    <line x1="27" y1="14" x2="27" y2="18" stroke="url(#tg3)" stroke-width="0.7" opacity="0.5"/>
+    <!-- Center dot with pulse ring -->
+    <circle class="target-core-pulse" cx="16" cy="16" r="3.5" fill="none" stroke="url(#tg3)" stroke-width="0.8" opacity="0.6"/>
+    <circle class="target-core" cx="16" cy="16" r="2" fill="url(#tg3)" opacity="1"/>
+  </svg>
+  <!-- V9: Sparkle Orbit — 4 diamonds rotating on a circle -->
+  <svg class="flame-variant target-variant flame-v9" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sg1" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0%" stop-color="#ef4444"/>
+        <stop offset="50%" stop-color="#f97316"/>
+        <stop offset="100%" stop-color="#fbbf24"/>
+      </linearGradient>
+    </defs>
+    <circle cx="16" cy="16" r="12" fill="none" stroke="url(#sg1)" stroke-width="0.4" opacity="0.2"/>
+    <g class="sparkle-orbit">
+      <rect x="14.8" y="3" width="2.4" height="2.4" rx="0.3" fill="url(#sg1)" opacity="0.9" transform="rotate(45 16 4.2)"/>
+      <rect x="26.8" y="14.8" width="2.4" height="2.4" rx="0.3" fill="url(#sg1)" opacity="0.7" transform="rotate(45 28 16)"/>
+      <rect x="14.8" y="26.6" width="2.4" height="2.4" rx="0.3" fill="url(#sg1)" opacity="0.9" transform="rotate(45 16 27.8)"/>
+      <rect x="2.8" y="14.8" width="2.4" height="2.4" rx="0.3" fill="url(#sg1)" opacity="0.7" transform="rotate(45 4 16)"/>
+    </g>
+    <circle class="target-core" cx="16" cy="16" r="1.5" fill="url(#sg1)" opacity="0.9"/>
+    <!-- Sparkle rays from center -->
+    <line x1="16" y1="12.5" x2="16" y2="14" stroke="url(#sg1)" stroke-width="0.6" opacity="0.5" stroke-linecap="round"/>
+    <line x1="16" y1="18" x2="16" y2="19.5" stroke="url(#sg1)" stroke-width="0.6" opacity="0.5" stroke-linecap="round"/>
+    <line x1="12.5" y1="16" x2="14" y2="16" stroke="url(#sg1)" stroke-width="0.6" opacity="0.5" stroke-linecap="round"/>
+    <line x1="18" y1="16" x2="19.5" y2="16" stroke="url(#sg1)" stroke-width="0.6" opacity="0.5" stroke-linecap="round"/>
+  </svg>
+  <!-- V10: Sparkle Crown — 6 diamonds on orbit + inner sparkle star -->
+  <svg class="flame-variant target-variant flame-v10" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sg2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#a78bfa"/>
+        <stop offset="50%" stop-color="#c084fc"/>
+        <stop offset="100%" stop-color="#f0abfc"/>
+      </linearGradient>
+    </defs>
+    <circle cx="16" cy="16" r="13" fill="none" stroke="url(#sg2)" stroke-width="0.3" opacity="0.15"/>
+    <circle cx="16" cy="16" r="7" fill="none" stroke="url(#sg2)" stroke-width="0.3" opacity="0.15"/>
+    <g class="sparkle-orbit">
+      <rect x="15" y="2" width="2" height="2" rx="0.2" fill="url(#sg2)" opacity="0.9" transform="rotate(45 16 3)"/>
+      <rect x="24.3" y="6.7" width="2" height="2" rx="0.2" fill="url(#sg2)" opacity="0.7" transform="rotate(45 25.3 7.7)"/>
+      <rect x="27" y="15" width="2" height="2" rx="0.2" fill="url(#sg2)" opacity="0.9" transform="rotate(45 28 16)"/>
+      <rect x="24.3" y="23.3" width="2" height="2" rx="0.2" fill="url(#sg2)" opacity="0.7" transform="rotate(45 25.3 24.3)"/>
+      <rect x="15" y="28" width="2" height="2" rx="0.2" fill="url(#sg2)" opacity="0.9" transform="rotate(45 16 29)"/>
+      <rect x="5.7" y="15" width="2" height="2" rx="0.2" fill="url(#sg2)" opacity="0.7" transform="rotate(45 6.7 16)"/>
+    </g>
+    <!-- Inner sparkle star -->
+    <g class="sparkle-orbit-rev">
+      <line x1="16" y1="11" x2="16" y2="13.5" stroke="url(#sg2)" stroke-width="0.8" opacity="0.6" stroke-linecap="round"/>
+      <line x1="16" y1="18.5" x2="16" y2="21" stroke="url(#sg2)" stroke-width="0.8" opacity="0.6" stroke-linecap="round"/>
+      <line x1="11" y1="16" x2="13.5" y2="16" stroke="url(#sg2)" stroke-width="0.8" opacity="0.6" stroke-linecap="round"/>
+      <line x1="18.5" y1="16" x2="21" y2="16" stroke="url(#sg2)" stroke-width="0.8" opacity="0.6" stroke-linecap="round"/>
+    </g>
+    <circle class="target-core" cx="16" cy="16" r="1.8" fill="url(#sg2)" opacity="1"/>
+  </svg>
+  <!-- V11: Sparkle Constellation — 8 tiny diamonds scattered + connecting lines -->
+  <svg class="flame-variant target-variant flame-v11" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sg3" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#6366f1"/>
+        <stop offset="50%" stop-color="#a855f7"/>
+        <stop offset="100%" stop-color="#ec4899"/>
+      </linearGradient>
+    </defs>
+    <!-- Connecting constellation lines -->
+    <g class="sparkle-lines" opacity="0.2">
+      <line x1="16" y1="16" x2="16" y2="3" stroke="url(#sg3)" stroke-width="0.4"/>
+      <line x1="16" y1="16" x2="27" y2="8" stroke="url(#sg3)" stroke-width="0.4"/>
+      <line x1="16" y1="16" x2="28" y2="20" stroke="url(#sg3)" stroke-width="0.4"/>
+      <line x1="16" y1="16" x2="22" y2="28" stroke="url(#sg3)" stroke-width="0.4"/>
+      <line x1="16" y1="16" x2="10" y2="28" stroke="url(#sg3)" stroke-width="0.4"/>
+      <line x1="16" y1="16" x2="4" y2="20" stroke="url(#sg3)" stroke-width="0.4"/>
+      <line x1="16" y1="16" x2="5" y2="8" stroke="url(#sg3)" stroke-width="0.4"/>
+    </g>
+    <g class="sparkle-orbit">
+      <rect x="15" y="1.8" width="2" height="2" rx="0.2" fill="url(#sg3)" opacity="0.9" transform="rotate(45 16 2.8)"/>
+      <rect x="26" y="7" width="1.8" height="1.8" rx="0.2" fill="url(#sg3)" opacity="0.6" transform="rotate(45 26.9 7.9)"/>
+      <rect x="27" y="19" width="2" height="2" rx="0.2" fill="url(#sg3)" opacity="0.8" transform="rotate(45 28 20)"/>
+      <rect x="21" y="27" width="1.8" height="1.8" rx="0.2" fill="url(#sg3)" opacity="0.5" transform="rotate(45 21.9 27.9)"/>
+      <rect x="9.2" y="27" width="1.8" height="1.8" rx="0.2" fill="url(#sg3)" opacity="0.8" transform="rotate(45 10.1 27.9)"/>
+      <rect x="3" y="19" width="2" height="2" rx="0.2" fill="url(#sg3)" opacity="0.6" transform="rotate(45 4 20)"/>
+      <rect x="4" y="7" width="1.8" height="1.8" rx="0.2" fill="url(#sg3)" opacity="0.9" transform="rotate(45 4.9 7.9)"/>
+    </g>
+    <!-- Center diamond larger -->
+    <rect class="target-diamond" x="14" y="14" width="4" height="4" rx="0.5" fill="url(#sg3)" opacity="0.95" transform="rotate(45 16 16)"/>
+  </svg>
+</div>
 <div class="cursor-ring" id="cursorRing"></div>
 
 <!-- Header -->
@@ -1941,7 +2632,7 @@ html.light-mode .hero-v4 .terminal { background: #1a1a2e; }
 </header>
 
 <!-- ====== HERO V1: CINEMATIC — Video Background ====== -->
-<section class="section hero-variant hero-v1 active" id="hero" data-hero="v1">
+<section class="section hero-variant hero-v1" id="hero" data-hero="v1">
   <div class="hero-video-bg">
     <video autoplay muted loop playsinline poster="images/hero-bg.jpg">
       <source src="" type="video/mp4">
@@ -2008,7 +2699,7 @@ html.light-mode .hero-v4 .terminal { background: #1a1a2e; }
 </section>
 
 <!-- ====== HERO V3: SPLIT EDITORIAL — Text Left, Device Right ====== -->
-<section class="section hero-variant hero-v3" data-hero="v3">
+<section class="section hero-variant hero-v3 active" data-hero="v3">
   <div class="hero-left">
     <div class="hero-eyebrow">AI-Powered Agentur-Software</div>
     <h1>Deine Agentur.<br><span class="gradient-text">Auf Autopilot.</span></h1>
@@ -2023,17 +2714,46 @@ html.light-mode .hero-v4 .terminal { background: #1a1a2e; }
     </div>
   </div>
   <div class="hero-right">
-    <div class="device-frame">
-      <div class="device-bar">
-        <div class="device-dot"></div>
-        <div class="device-dot"></div>
-        <div class="device-dot"></div>
+    <div class="carousel-3d" id="carousel3d">
+      <div class="carousel-3d-ring" id="carouselRing3d">
+        <div class="carousel-3d-item active" data-slide="0">
+          <div class="device-frame">
+            <div class="device-bar"><div class="device-dot"></div><div class="device-dot"></div><div class="device-dot"></div><span class="device-label">Website Builder</span></div>
+            <div class="device-screen">
+              <iframe src="https://customer-gipyv0chrbfkrhpe.cloudflarestream.com/bb0d2d95a802a782d61b6aebaaf4d1ce/iframe?muted=true&autoplay=true&loop=true&controls=false&poster=https%3A%2F%2Fcustomer-gipyv0chrbfkrhpe.cloudflarestream.com%2Fbb0d2d95a802a782d61b6aebaaf4d1ce%2Fthumbnails%2Fthumbnail.jpg" allow="autoplay; fullscreen" allowfullscreen style="border:none;width:100%;height:100%;position:absolute;inset:0;"></iframe>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-3d-item" data-slide="1">
+          <div class="device-frame">
+            <div class="device-bar"><div class="device-dot"></div><div class="device-dot"></div><div class="device-dot"></div><span class="device-label">Content Studio</span></div>
+            <div class="device-screen">
+              <iframe src="https://customer-gipyv0chrbfkrhpe.cloudflarestream.com/a2f036eaf012b7ef02b9622b41d1e8de/iframe?muted=true&autoplay=true&loop=true&controls=false&poster=https%3A%2F%2Fcustomer-gipyv0chrbfkrhpe.cloudflarestream.com%2Fa2f036eaf012b7ef02b9622b41d1e8de%2Fthumbnails%2Fthumbnail.jpg" allow="autoplay; fullscreen" allowfullscreen style="border:none;width:100%;height:100%;position:absolute;inset:0;"></iframe>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-3d-item" data-slide="2">
+          <div class="device-frame">
+            <div class="device-bar"><div class="device-dot"></div><div class="device-dot"></div><div class="device-dot"></div><span class="device-label">AI Sales Agents</span></div>
+            <div class="device-screen">
+              <iframe src="https://customer-gipyv0chrbfkrhpe.cloudflarestream.com/6e614f34494730e166f8ad8d2d0efb67/iframe?muted=true&autoplay=true&loop=true&controls=false&poster=https%3A%2F%2Fcustomer-gipyv0chrbfkrhpe.cloudflarestream.com%2F6e614f34494730e166f8ad8d2d0efb67%2Fthumbnails%2Fthumbnail.jpg" allow="autoplay; fullscreen" allowfullscreen style="border:none;width:100%;height:100%;position:absolute;inset:0;"></iframe>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-3d-item" data-slide="3">
+          <div class="device-frame">
+            <div class="device-bar"><div class="device-dot"></div><div class="device-dot"></div><div class="device-dot"></div><span class="device-label">1-Click Deploy</span></div>
+            <div class="device-screen">
+              <iframe src="https://customer-gipyv0chrbfkrhpe.cloudflarestream.com/45ad83bd97a1a827eaf599bb8113aff2/iframe?muted=true&autoplay=true&loop=true&controls=false&poster=https%3A%2F%2Fcustomer-gipyv0chrbfkrhpe.cloudflarestream.com%2F45ad83bd97a1a827eaf599bb8113aff2%2Fthumbnails%2Fthumbnail.jpg" allow="autoplay; fullscreen" allowfullscreen style="border:none;width:100%;height:100%;position:absolute;inset:0;"></iframe>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="device-screen">
-        <video autoplay muted loop playsinline poster="images/demo-app.jpg">
-          <source src="" type="video/mp4">
-        </video>
-        <div class="screen-placeholder"></div>
+      <div class="carousel-3d-dots">
+        <button class="c3d-dot active" onclick="goToSlide3d(0)"></button>
+        <button class="c3d-dot" onclick="goToSlide3d(1)"></button>
+        <button class="c3d-dot" onclick="goToSlide3d(2)"></button>
+        <button class="c3d-dot" onclick="goToSlide3d(3)"></button>
       </div>
     </div>
   </div>
@@ -2317,6 +3037,389 @@ html.light-mode .hero-v4 .terminal { background: #1a1a2e; }
   </table>
 </section>
 
+<!-- ====== NEW SECTIONS — Light Mode, Notion/Airbnb Style ====== -->
+<style>
+.ns { padding:100px 5%; font-family:'Inter',-apple-system,sans-serif; background:#fff; color:#0f0f1a; position:relative; overflow:hidden }
+.ns.alt { background:#f9fafb }
+.ns.green { background:#f0fdf4 }
+.ns-inner { max-width:1080px; margin:0 auto }
+.ns h2 { font-family:'Space Grotesk',sans-serif; font-size:clamp(28px,4vw,42px); font-weight:800; line-height:1.15; letter-spacing:-0.03em; color:#0f0f1a; margin-bottom:8px }
+.ns h2 span { color:#6366f1 }
+.ns .ns-sub { font-size:17px; color:#6b7280; max-width:560px; line-height:1.6; margin-bottom:48px }
+.ns .ns-badge { display:inline-block; padding:5px 14px; border-radius:20px; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:20px }
+.ns .ns-badge.soon { background:#ecfdf5; color:#059669; border:1px solid #d1fae5 }
+.ns .ns-badge.hot { background:#fef2f2; color:#dc2626; border:1px solid #fecaca }
+
+/* Stack Killer */
+.stack-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:32px }
+.stack-item { padding:16px; border-radius:14px; border:1px solid #e5e7eb; background:#fff; text-align:center; position:relative }
+.stack-item .si-name { font-size:13px; font-weight:700; color:#374151; margin-bottom:2px }
+.stack-item .si-role { font-size:11px; color:#9ca3af }
+.stack-item .si-price { font-size:12px; color:#ef4444; font-weight:600; margin-top:6px }
+.stack-item .si-line { position:absolute; bottom:-20px; left:50%; width:1px; height:20px; background:#d1d5db }
+.stack-result { text-align:center; padding:32px; border-radius:20px; background:linear-gradient(135deg,#6366f1,#8b5cf6); color:#fff }
+.stack-result .sr-name { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:800; margin-bottom:4px }
+.stack-result .sr-price { font-size:15px; opacity:0.8 }
+.stack-result .sr-save { font-size:14px; margin-top:12px; font-weight:600 }
+
+/* Agent Researcher */
+.ar-split { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start }
+.ar-search { padding:32px; border-radius:20px; border:1px solid #e5e7eb; background:#f9fafb }
+.ar-search input { width:100%; padding:12px 16px; border-radius:12px; border:1px solid #d1d5db; font-size:14px; font-family:inherit; margin-bottom:16px; background:#fff }
+.ar-stats { display:flex; gap:16px; margin-top:16px }
+.ar-stat { padding:8px 14px; border-radius:10px; background:#ecfdf5; color:#059669; font-size:13px; font-weight:600 }
+.ar-leads { display:flex; flex-direction:column; gap:12px }
+.ar-lead { padding:18px 20px; border-radius:16px; border:1px solid #e5e7eb; background:#fff; display:flex; justify-content:space-between; align-items:center }
+.ar-lead-info .ar-lead-name { font-size:15px; font-weight:700; color:#0f0f1a }
+.ar-lead-info .ar-lead-meta { font-size:12px; color:#9ca3af; margin-top:2px }
+.ar-lead-prio { padding:5px 12px; border-radius:8px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em }
+.ar-lead-prio.high { background:#fef2f2; color:#dc2626 }
+.ar-lead-prio.med { background:#fefce8; color:#ca8a04 }
+.ar-lead-prio.top { background:#ecfdf5; color:#059669 }
+
+/* Angebot */
+.angebot-card { max-width:640px; margin:0 auto; padding:40px; border-radius:20px; border:1px solid #e5e7eb; background:#fff; box-shadow:0 8px 40px rgba(0,0,0,0.04) }
+.angebot-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid #f3f4f6 }
+.angebot-ki { padding:16px; border-radius:14px; background:#f0f0ff; border:1px solid #e0e0ff; margin-bottom:24px; font-size:13.5px; color:#4338ca; line-height:1.6 }
+.angebot-line { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #f3f4f6; font-size:14px; color:#374151 }
+.angebot-total { display:flex; justify-content:space-between; padding:16px 0 0; font-size:18px; font-weight:800; color:#0f0f1a; font-family:'Space Grotesk',sans-serif }
+
+/* Pipeline */
+.pipeline { display:flex; gap:16px; overflow-x:auto; padding-bottom:16px }
+.pipeline-col { flex:0 0 180px; }
+.pipeline-col-head { font-size:11px; font-weight:700; color:#9ca3af; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; padding-bottom:8px; border-bottom:2px solid #e5e7eb }
+.pipeline-card { padding:14px; border-radius:12px; border:1px solid #e5e7eb; background:#fff; margin-bottom:8px; font-size:13px }
+.pipeline-card .pc-name { font-weight:700; color:#0f0f1a }
+.pipeline-card .pc-city { color:#9ca3af; font-size:12px }
+.pipeline-card .pc-val { color:#6366f1; font-weight:600; font-size:12px; margin-top:4px }
+
+/* Cold Mail */
+.mail-preview { max-width:580px; margin:0 auto; padding:36px; border-radius:20px; border:1px solid #e5e7eb; background:#fff; box-shadow:0 8px 40px rgba(0,0,0,0.04) }
+.mail-to { font-size:13px; color:#9ca3af; margin-bottom:16px }
+.mail-body { font-size:15px; color:#374151; line-height:1.7 }
+.mail-body .mail-highlight { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:8px; background:#ecfdf5; color:#059669; font-weight:700; font-family:'Space Grotesk',sans-serif; font-size:16px }
+.mail-footer { margin-top:20px; padding-top:16px; border-top:1px solid #f3f4f6; font-size:11px; color:#9ca3af }
+
+/* Score Cards */
+.score-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px }
+.score-card { padding:28px 24px; border-radius:20px; border:1px solid #e5e7eb; background:#fff; text-align:center }
+.score-card .sc-emoji { font-size:32px; margin-bottom:8px }
+.score-card .sc-name { font-size:15px; font-weight:700; color:#0f0f1a }
+.score-card .sc-city { font-size:13px; color:#9ca3af; margin-bottom:16px }
+.score-bar { height:8px; background:#f3f4f6; border-radius:8px; margin-bottom:4px; overflow:hidden }
+.score-fill { height:100%; border-radius:8px; background:linear-gradient(90deg,#6366f1,#8b5cf6) }
+.score-num { font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:800; color:#6366f1; margin:8px 0 }
+.sc-stats { display:flex; flex-direction:column; gap:4px; margin-top:12px; text-align:left }
+.sc-stat { font-size:12px; color:#6b7280; display:flex; justify-content:space-between }
+.sc-stat span { font-weight:600; color:#374151 }
+.sc-action { margin-top:14px; font-size:12px; font-weight:700; color:#059669; text-transform:uppercase; letter-spacing:0.05em }
+
+/* Budget Slider */
+.budget-demo { max-width:580px; margin:0 auto; padding:40px; border-radius:20px; border:1px solid #e5e7eb; background:#fff; box-shadow:0 8px 40px rgba(0,0,0,0.04) }
+.budget-slider-label { display:flex; justify-content:space-between; font-size:13px; color:#9ca3af; margin-bottom:8px }
+.budget-track { height:8px; background:#f3f4f6; border-radius:8px; position:relative; margin-bottom:32px }
+.budget-fill { height:100%; width:35%; background:linear-gradient(90deg,#6366f1,#8b5cf6); border-radius:8px }
+.budget-thumb { position:absolute; top:50%; left:35%; transform:translate(-50%,-50%); width:20px; height:20px; background:#6366f1; border-radius:50%; border:3px solid #fff; box-shadow:0 2px 8px rgba(99,102,241,0.3) }
+.budget-results { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px }
+.budget-result { text-align:center; padding:20px; border-radius:14px; background:#f9fafb }
+.budget-result .br-num { font-family:'Space Grotesk',sans-serif; font-size:32px; font-weight:800; color:#6366f1 }
+.budget-result .br-label { font-size:12px; color:#9ca3af; margin-top:4px }
+.budget-source { text-align:center; font-size:11px; color:#9ca3af }
+
+/* Persona Cards */
+.persona-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px }
+.persona-card { padding:32px 24px; border-radius:20px; border:1px solid #e5e7eb; background:#fff; text-align:center }
+.persona-card .pc-avatar { width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,#e0e7ff,#c7d2fe); margin:0 auto 16px; display:flex; align-items:center; justify-content:center; font-size:28px }
+.persona-card .pc-role { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:800; color:#6366f1; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px }
+.persona-card .pc-desc { font-size:14px; color:#6b7280; line-height:1.6 }
+
+/* Timeline */
+.timeline { display:flex; gap:0; position:relative; justify-content:space-between; padding:0 20px }
+.timeline::before { content:''; position:absolute; top:24px; left:60px; right:60px; height:2px; background:#e5e7eb }
+.tl-step { text-align:center; position:relative; z-index:1; flex:1 }
+.tl-dot { width:48px; height:48px; border-radius:50%; background:#fff; border:2px solid #e5e7eb; margin:0 auto 12px; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:800; color:#6366f1 }
+.tl-dot.done { background:#6366f1; color:#fff; border-color:#6366f1 }
+.tl-num { font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:900; color:#6366f1 }
+.tl-label { font-size:12px; font-weight:600; color:#374151; margin-top:4px }
+.tl-desc { font-size:11px; color:#9ca3af; margin-top:2px }
+.tl-day { font-size:10px; font-weight:700; color:#9ca3af; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px }
+
+/* Streaks */
+.streak-card { max-width:640px; margin:0 auto; padding:36px; border-radius:20px; border:1px solid #e5e7eb; background:#fff; box-shadow:0 8px 40px rgba(0,0,0,0.04) }
+.streak-bar { height:10px; background:#f3f4f6; border-radius:10px; margin:12px 0 8px; overflow:hidden }
+.streak-fill { height:100%; background:linear-gradient(90deg,#f59e0b,#ef4444); border-radius:10px; width:40% }
+.streak-badges { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:24px }
+.streak-badge { padding:16px 12px; border-radius:14px; border:1px solid #e5e7eb; text-align:center }
+.streak-badge .sb-icon { font-size:24px; margin-bottom:6px }
+.streak-badge .sb-name { font-size:12px; font-weight:700; color:#374151 }
+.streak-badge .sb-desc { font-size:10px; color:#9ca3af; margin-top:2px }
+.streak-badge.done { border-color:#6366f1; background:#f0f0ff }
+.streak-badge.done .sb-name { color:#6366f1 }
+</style>
+
+<!-- S1: STACK KILLER -->
+<section class="ns alt" id="stack-killer">
+  <div class="ns-inner">
+    <h2>Ersetze 8 Tools. <span>Mit einem.</span></h2>
+    <div class="ns-sub">Du zahlst €200-410/Monat für Tools, die nicht miteinander reden. Superhot ersetzt sie alle — für €0.</div>
+    <div class="stack-grid">
+      <div class="stack-item"><div class="si-name">HubSpot</div><div class="si-role">CRM</div><div class="si-price">€50/mo</div><div class="si-line"></div></div>
+      <div class="stack-item"><div class="si-name">Hunter.io</div><div class="si-role">Lead-Recherche</div><div class="si-price">€80/mo</div><div class="si-line"></div></div>
+      <div class="stack-item"><div class="si-name">Webflow</div><div class="si-role">Website Builder</div><div class="si-price">€30/mo</div><div class="si-line"></div></div>
+      <div class="stack-item"><div class="si-name">Mailchimp</div><div class="si-role">E-Mail Marketing</div><div class="si-price">€40/mo</div><div class="si-line"></div></div>
+      <div class="stack-item"><div class="si-name">Lexoffice</div><div class="si-role">Rechnungen</div><div class="si-price">€30/mo</div><div class="si-line"></div></div>
+      <div class="stack-item"><div class="si-name">Canva Pro</div><div class="si-role">Content & Design</div><div class="si-price">€30/mo</div><div class="si-line"></div></div>
+      <div class="stack-item"><div class="si-name">Notion</div><div class="si-role">Projektmanagement</div><div class="si-price">€15/mo</div><div class="si-line"></div></div>
+      <div class="stack-item"><div class="si-name">Analytics</div><div class="si-role">Daten & Reports</div><div class="si-price">5h Setup</div><div class="si-line"></div></div>
+    </div>
+    <div style="text-align:center;padding:20px 0 24px;font-size:24px;color:#d1d5db">↓</div>
+    <div class="stack-result">
+      <div class="sr-name">⚡ SUPERHOT AI</div>
+      <div class="sr-price">Ein Login. Eine Rechnung. Ein Tool.</div>
+      <div class="sr-save">Du sparst bis zu €410/Monat und 20 Stunden pro Woche.</div>
+    </div>
+  </div>
+</section>
+
+<!-- S2: AGENT RESEARCHER -->
+<section class="ns" id="agent-researcher">
+  <div class="ns-inner">
+    <h2>Dein Agent Researcher<br>arbeitet <span>24/7.</span> Du nicht.</h2>
+    <div class="ns-sub">Sag Superhot, was du suchst. Die KI durchsucht das Internet und liefert dir fertige Leads — mit Kontaktdaten, Website-Analyse und Priorität.</div>
+    <div class="ar-split">
+      <div class="ar-search">
+        <div style="font-size:12px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px">🔍 Agent Researcher</div>
+        <input type="text" value="Zahnärzte in Dresden" readonly style="cursor:default">
+        <div style="padding:12px 16px;border-radius:12px;background:#6366f1;color:#fff;text-align:center;font-weight:600;font-size:14px;cursor:pointer">Suche starten</div>
+        <div class="ar-stats">
+          <div class="ar-stat">● 18 Leads</div>
+          <div class="ar-stat">● 12 brauchen Website</div>
+          <div class="ar-stat">● 6 Prio</div>
+        </div>
+      </div>
+      <div class="ar-leads">
+        <div class="ar-lead">
+          <div class="ar-lead-info"><div class="ar-lead-name">🦷 Dr. Rosiak Praxis</div><div class="ar-lead-meta">⭐ 4.8 (312 Bewertungen) · Website veraltet · Nicht responsive</div></div>
+          <div class="ar-lead-prio high">Hohe Prio</div>
+        </div>
+        <div class="ar-lead">
+          <div class="ar-lead-info"><div class="ar-lead-name">🦷 ZahnZentrum Dresden</div><div class="ar-lead-meta">⭐ 4.2 (89 Bewertungen) · Keine Website vorhanden</div></div>
+          <div class="ar-lead-prio top">Sofort!</div>
+        </div>
+        <div class="ar-lead">
+          <div class="ar-lead-info"><div class="ar-lead-name">🦷 Smile & More</div><div class="ar-lead-meta">⭐ 3.9 (45 Bewertungen) · 90er-Jahre Design</div></div>
+          <div class="ar-lead-prio med">Mittel</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- S3: 60-SEKUNDEN-ANGEBOT -->
+<section class="ns alt">
+  <div class="ns-inner">
+    <h2>Von „Hallo" zu <span>„Hier ist Ihr Angebot"</span><br>in 60 Sekunden.</h2>
+    <div class="ns-sub">Die KI analysiert Branche, Website und Region — und erstellt ein maßgeschneidertes Angebot. Du klickst nur noch auf Senden.</div>
+    <div class="angebot-card">
+      <div class="angebot-header">
+        <div><div style="font-size:16px;font-weight:800;color:#0f0f1a">📄 Angebot für Ristorante „Mamma Mia"</div><div style="font-size:12px;color:#9ca3af;margin-top:4px">ANG-2026-419 · 23.3.2026 · Gültig 14 Tage</div></div>
+        <div style="padding:4px 10px;border-radius:6px;background:#ecfdf5;color:#059669;font-size:11px;font-weight:700">KI-GENERIERT</div>
+      </div>
+      <div class="angebot-ki">🤖 <strong>KI-Empfehlung:</strong> „Mamma Mia hat ein exzellentes Rating und etablierte Präsenz in Dresden. Das Angebot fokussiert auf moderne Website-Optimierung und lokale SEO-Verstärkung."</div>
+      <div class="angebot-line"><span>1. Website-Redesign & Modernisierung</span><span style="font-weight:700">3.200 €</span></div>
+      <div class="angebot-line"><span>2. Online-Reservierungssystem</span><span style="font-weight:700">1.200 €</span></div>
+      <div class="angebot-line"><span>3. Digitale Speisekarte (mehrsprachig)</span><span style="font-weight:700">800 €</span></div>
+      <div class="angebot-line"><span>4. Lokale SEO-Optimierung</span><span style="font-weight:700">600 €</span></div>
+      <div class="angebot-line"><span>5. Mobile-First Optimierung</span><span style="font-weight:700">950 €</span></div>
+      <div class="angebot-total"><span>Gesamt</span><span>8.508 €</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- S4: PIPELINE -->
+<section class="ns">
+  <div class="ns-inner">
+    <h2>Deine Pipeline. <span>Immer im Blick.</span></h2>
+    <div class="ns-sub">Jeder Lead durchläuft automatisch deine Pipeline. Du siehst auf einen Blick, wo du stehst.</div>
+    <div class="pipeline">
+      <div class="pipeline-col">
+        <div class="pipeline-col-head">Recherche</div>
+        <div class="pipeline-card"><div class="pc-name">🦷 Zahnarzt Dresden</div><div class="pc-city">⭐ 4.8</div></div>
+        <div class="pipeline-card"><div class="pc-name">☕ Café Leipzig</div><div class="pc-city">⭐ 4.3</div></div>
+        <div class="pipeline-card"><div class="pc-name">💪 Fitness Studio</div><div class="pc-city">⭐ 4.0</div></div>
+      </div>
+      <div class="pipeline-col">
+        <div class="pipeline-col-head">First Draft</div>
+        <div class="pipeline-card"><div class="pc-name">💇 Friseur Berlin</div><div class="pc-city">⭐ 4.1</div></div>
+        <div class="pipeline-card"><div class="pc-name">🧘 Yoga Studio</div><div class="pc-city">⭐ 4.9</div></div>
+      </div>
+      <div class="pipeline-col">
+        <div class="pipeline-col-head">Im Gespräch</div>
+        <div class="pipeline-card"><div class="pc-name">🍕 Pizzeria München</div><div class="pc-city">⭐ 4.6</div></div>
+        <div class="pipeline-card"><div class="pc-name">🐾 Tierarzt Rostock</div><div class="pc-city">⭐ 3.7</div></div>
+      </div>
+      <div class="pipeline-col">
+        <div class="pipeline-col-head">Angebot</div>
+        <div class="pipeline-card"><div class="pc-name">🍞 Bäcker Hamburg</div><div class="pc-val">€4.200</div></div>
+      </div>
+      <div class="pipeline-col">
+        <div class="pipeline-col-head" style="border-color:#22c55e;color:#22c55e">Gewonnen ✓</div>
+        <div class="pipeline-card" style="border-color:#dcfce7;background:#f0fdf4"><div class="pc-name">📸 Fotograf Köln</div><div class="pc-val" style="color:#22c55e">€3.800 ✓</div></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:24px;font-size:15px;color:#6b7280">94 Leads · 8 Drafts · 3 Gespräche · 2 Angebote · <strong style="color:#22c55e">1 gewonnen</strong></div>
+  </div>
+</section>
+
+<!-- S5: COLD-MAIL MIT DATEN — Google Ads API Preview -->
+<section class="ns green">
+  <div class="ns-inner">
+    <div class="ns-badge soon">🔜 Coming Soon — Google Ads API</div>
+    <h2>Cold-Mails, die mit <span>echten Daten</span> überzeugen.</h2>
+    <div class="ns-sub">Keine generischen Templates. Superhot generiert personalisierte Mails mit echten Google-Suchdaten — für jeden einzelnen Lead.</div>
+    <div class="mail-preview">
+      <div class="mail-to">✉️ An: praxis@dr-rosiak.de</div>
+      <div class="mail-body">
+        Hallo Herr Rosiak,<br><br>
+        wussten Sie, dass monatlich <span class="mail-highlight">4.200 Suchanfragen</span> in Dresden nach einem Zahnarzt stattfinden?<br><br>
+        Aktuell erscheint Ihre Praxis nicht in den Top-Ergebnissen. Dabei haben Sie mit ⭐ 4.8 eines der besten Ratings der Stadt.<br><br>
+        Ich hätte da eine Idee...
+      </div>
+      <div class="mail-footer">📊 Powered by Google Ads API — echte Zahlen, nicht geraten</div>
+    </div>
+  </div>
+</section>
+
+<!-- S6: MARKTPOTENZIAL-SCORE — Google Ads API Preview -->
+<section class="ns">
+  <div class="ns-inner">
+    <div class="ns-badge soon">🔜 Coming Soon — Google Ads API</div>
+    <h2>Wisse, was ein Lead <span>wert ist.</span><br>Bevor du ihn kontaktierst.</h2>
+    <div class="ns-sub">Jeder Lead bekommt einen Marktpotenzial-Score basierend auf echten Google-Suchdaten. Du kontaktierst nur die, die sich lohnen.</div>
+    <div class="score-grid">
+      <div class="score-card">
+        <div class="sc-emoji">🦷</div>
+        <div class="sc-name">Zahnarzt Dresden</div>
+        <div class="sc-city">Dr. Rosiak Praxis</div>
+        <div class="score-num">92</div>
+        <div class="score-bar"><div class="score-fill" style="width:92%"></div></div>
+        <div class="sc-stats">
+          <div class="sc-stat">Suchanfragen <span>4.200/mo</span></div>
+          <div class="sc-stat">CPC <span>€3,50</span></div>
+          <div class="sc-stat">Wettbewerb <span>Hoch</span></div>
+        </div>
+        <div class="sc-action">→ Sofort kontaktieren</div>
+      </div>
+      <div class="score-card">
+        <div class="sc-emoji">🍕</div>
+        <div class="sc-name">Pizzeria München</div>
+        <div class="sc-city">Bella Napoli</div>
+        <div class="score-num">74</div>
+        <div class="score-bar"><div class="score-fill" style="width:74%"></div></div>
+        <div class="sc-stats">
+          <div class="sc-stat">Suchanfragen <span>2.100/mo</span></div>
+          <div class="sc-stat">CPC <span>€1,80</span></div>
+          <div class="sc-stat">Wettbewerb <span>Mittel</span></div>
+        </div>
+        <div class="sc-action">→ Lohnt sich</div>
+      </div>
+      <div class="score-card">
+        <div class="sc-emoji">💇</div>
+        <div class="sc-name">Friseur Berlin</div>
+        <div class="sc-city">Hair & Style</div>
+        <div class="score-num">45</div>
+        <div class="score-bar"><div class="score-fill" style="width:45%"></div></div>
+        <div class="sc-stats">
+          <div class="sc-stat">Suchanfragen <span>890/mo</span></div>
+          <div class="sc-stat">CPC <span>€0,90</span></div>
+          <div class="sc-stat">Wettbewerb <span>Niedrig</span></div>
+        </div>
+        <div class="sc-action" style="color:#9ca3af">→ Abwägen</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- S7: BUDGET-RECHNER — Google Ads API Preview -->
+<section class="ns alt">
+  <div class="ns-inner">
+    <div class="ns-badge soon">🔜 Coming Soon — Google Ads API</div>
+    <h2>Echte Zahlen <span>im Angebot.</span><br>Nicht geraten — belegt.</h2>
+    <div class="ns-sub">Der Budget-Rechner zeigt deinem Kunden, was mit Google Ads möglich ist. Basierend auf echten Forecast-Daten.</div>
+    <div class="budget-demo">
+      <div style="font-size:13px;font-weight:700;color:#374151;margin-bottom:16px">💰 Budget-Rechner: „Zahnarzt Dresden"</div>
+      <div class="budget-slider-label"><span>€0</span><span>€500</span><span>€3.000</span></div>
+      <div class="budget-track"><div class="budget-fill"></div><div class="budget-thumb"></div></div>
+      <div class="budget-results">
+        <div class="budget-result"><div class="br-num">2.300</div><div class="br-label">Klicks / Monat</div></div>
+        <div class="budget-result"><div class="br-num">45</div><div class="br-label">Anrufe / Monat</div></div>
+        <div class="budget-result"><div class="br-num">€0,22</div><div class="br-label">pro Klick</div></div>
+      </div>
+      <div class="budget-source">Basierend auf Google Keyword Planner Daten · „Zahnarzt Dresden" · Stand März 2026</div>
+    </div>
+  </div>
+</section>
+
+<!-- S8: FÜR WEN GEBAUT — Persona Cards -->
+<section class="ns">
+  <div class="ns-inner">
+    <h2>Gebaut für Menschen, die <span>alleine<br>Großes schaffen</span> wollen.</h2>
+    <div class="ns-sub">Egal ob du gerade startest oder schon Kunden hast — Superhot passt sich an.</div>
+    <div class="persona-grid">
+      <div class="persona-card">
+        <div class="pc-avatar">🎨</div>
+        <div class="pc-role">Webdesign Freelancer</div>
+        <div class="pc-desc">Du baust großartige Websites, aber Kundenakquise frisst deine kreative Zeit. Superhot findet die Kunden — du machst die Arbeit, die du liebst.</div>
+      </div>
+      <div class="persona-card">
+        <div class="pc-avatar">🏢</div>
+        <div class="pc-role">Solo-Agentur</div>
+        <div class="pc-desc">CEO, Vertriebler, Designer und Buchhalter in einer Person. Superhot übernimmt Vertrieb und Verwaltung — du fokussierst dich auf Wachstum.</div>
+      </div>
+      <div class="persona-card">
+        <div class="pc-avatar">🚀</div>
+        <div class="pc-role">Agentur-Gründer</div>
+        <div class="pc-desc">Du startest gerade und hast weder Budget für ein Sales-Team noch für 10 SaaS-Tools. Superhot ist dein erster Mitarbeiter.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- S9: ERSTE WOCHE — Timeline -->
+<section class="ns alt">
+  <div class="ns-inner">
+    <h2>Deine erste Woche <span>mit Superhot.</span></h2>
+    <div class="ns-sub">106 Leads. 1 Kunde. 2 Angebote. In 5 Tagen. Kein Witz.</div>
+    <div class="timeline">
+      <div class="tl-step"><div class="tl-day">Montag</div><div class="tl-dot done">MO</div><div class="tl-num">68</div><div class="tl-label">Leads gefunden</div><div class="tl-desc">Agent Researcher läuft</div></div>
+      <div class="tl-step"><div class="tl-day">Dienstag</div><div class="tl-dot done">DI</div><div class="tl-num">12</div><div class="tl-label">priorisiert</div><div class="tl-desc">Marktpotenzial bewertet</div></div>
+      <div class="tl-step"><div class="tl-day">Mittwoch</div><div class="tl-dot done">MI</div><div class="tl-num">1</div><div class="tl-label">Angebot raus</div><div class="tl-desc">KI-generiert in 60 Sek.</div></div>
+      <div class="tl-step"><div class="tl-day">Donnerstag</div><div class="tl-dot done">DO</div><div class="tl-num">3</div><div class="tl-label">Gespräche</div><div class="tl-desc">Follow-ups automatisch</div></div>
+      <div class="tl-step"><div class="tl-day">Freitag</div><div class="tl-dot done" style="background:#22c55e;border-color:#22c55e">FR</div><div class="tl-num" style="color:#22c55e">1</div><div class="tl-label" style="color:#22c55e;font-weight:800">Kunde gewonnen 🎉</div><div class="tl-desc">Erster Umsatz</div></div>
+    </div>
+    <div style="text-align:center;margin-top:48px"><a href="#cta" style="display:inline-block;padding:14px 36px;border-radius:14px;background:#0f0f1a;color:#fff;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;text-decoration:none;transition:all 0.2s">Jetzt deine erste Woche starten →</a></div>
+  </div>
+</section>
+
+<!-- S10: GAMIFICATION — Streaks -->
+<section class="ns">
+  <div class="ns-inner">
+    <h2>Solo-Entrepreneurship ist einsam.<br><span>Niemand klatscht.</span> Superhot schon.</h2>
+    <div class="ns-sub">Streaks, Achievements und ein Leaderboard halten dich motiviert. Klingt nach Spielerei? Nutzer mit aktiven Streaks akquirieren 3x häufiger.</div>
+    <div class="streak-card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-size:20px">🔥</span><span style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:800;color:#0f0f1a">12 Tage Streak</span></div>
+      <div style="font-size:13px;color:#9ca3af">Nächstes Ziel: 30 Tage</div>
+      <div class="streak-bar"><div class="streak-fill"></div></div>
+      <div class="streak-badges">
+        <div class="streak-badge done"><div class="sb-icon">🏆</div><div class="sb-name">Erster Kunde</div><div class="sb-desc">✅ Geschafft</div></div>
+        <div class="streak-badge done"><div class="sb-icon">📧</div><div class="sb-name">10 Cold Mails</div><div class="sb-desc">✅ Geschafft</div></div>
+        <div class="streak-badge done"><div class="sb-icon">🌐</div><div class="sb-name">Erste Website</div><div class="sb-desc">✅ Deployed</div></div>
+        <div class="streak-badge"><div class="sb-icon">🔒</div><div class="sb-name">100 Leads</div><div class="sb-desc">78/100</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- 8. SOCIAL PROOF -->
 <section class="section social-proof" id="testimonials">
   <div class="big-quote reveal">
@@ -2508,17 +3611,42 @@ html.light-mode .hero-v4 .terminal { background: #1a1a2e; }
   </div>
 </footer>
 
+<!-- VIDEO EXPANDED OVERLAY -->
+<div class="video-overlay-bg" id="videoOverlayBg" onclick="closeVideoOverlay()"></div>
+<div class="video-expanded" id="videoExpanded">
+  <div class="ve-bar">
+    <div class="ve-dot"></div>
+    <div class="ve-dot"></div>
+    <div class="ve-dot"></div>
+    <div class="ve-title" id="veTitle">Video Preview</div>
+    <div class="ve-controls">
+      <button class="ve-btn" id="veMute" onclick="toggleVideoMute()" title="Sound On/Off">🔇</button>
+      <button class="ve-btn" id="veFullscreen" onclick="toggleVideoFullscreen()" title="Fullscreen">⛶</button>
+      <button class="ve-btn" onclick="closeVideoOverlay()" title="Schließen">✕</button>
+    </div>
+  </div>
+  <div class="ve-screen">
+    <video id="veVideo" autoplay loop playsinline muted style="display:none"></video>
+    <iframe id="veIframe" allow="autoplay; fullscreen" allowfullscreen style="border:none;width:100%;height:100%;display:none;"></iframe>
+  </div>
+</div>
+
 <!-- DEBUG VERSION TOGGLE -->
 <div class="debug-toggle" id="debugToggle">
   <div class="debug-panel" id="debugPanel">
     <div class="debug-panel-title">Hero Version</div>
-    <button class="debug-btn active" data-hero="v1" onclick="setHero('v1')">V1 Cinematic</button>
+    <button class="debug-btn" data-hero="v1" onclick="setHero('v1')">V1 Cinematic</button>
     <button class="debug-btn" data-hero="v2" onclick="setHero('v2')">V2 Product Demo</button>
-    <button class="debug-btn" data-hero="v3" onclick="setHero('v3')">V3 Split Editorial</button>
+    <button class="debug-btn active" data-hero="v3" onclick="setHero('v3')">V3 Split Editorial</button>
     <button class="debug-btn" data-hero="v4" onclick="setHero('v4')">V4 Terminal</button>
+    <div class="debug-panel-title" style="margin-top:0.8rem;">Gallery Style (V3)</div>
+    <button class="debug-btn active" data-gallery="carousel" onclick="setGallery('carousel')">A: 3D Karussell</button>
+    <button class="debug-btn" data-gallery="stacked" onclick="setGallery('stacked')">B: Stacked Cards</button>
+    <button class="debug-btn" data-gallery="cube" onclick="setGallery('cube')">C: 3D Cube</button>
+    <button class="debug-btn" data-gallery="coverflow" onclick="setGallery('coverflow')">D: Coverflow</button>
     <div class="debug-panel-title" style="margin-top:0.8rem;">Theme</div>
-    <button class="debug-btn active" data-version="dark" onclick="setTheme('dark')">🌙 Dark</button>
-    <button class="debug-btn" data-version="light" onclick="setTheme('light')">☀️ Light</button>
+    <button class="debug-btn" data-version="dark" onclick="setTheme('dark')">🌙 Dark</button>
+    <button class="debug-btn active" data-version="light" onclick="setTheme('light')">☀️ Light</button>
     <button class="debug-btn" data-version="editorial" onclick="setTheme('editorial')">📰 Editorial</button>
     <button class="debug-btn" data-version="effects" onclick="setTheme('effects')">✨ Effects</button>
   </div>
@@ -2541,20 +3669,39 @@ let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
 document.addEventListener('mousemove', e => {
   mouseX = e.clientX;
   mouseY = e.clientY;
-  dot.style.left = mouseX - 4 + 'px';
-  dot.style.top = mouseY - 4 + 'px';
+  dot.style.left = mouseX + 'px';
+  dot.style.top = mouseY + 'px';
 });
 
 function animateRing() {
   ringX += (mouseX - ringX) * 0.15;
   ringY += (mouseY - ringY) * 0.15;
-  ring.style.left = ringX - 18 + 'px';
-  ring.style.top = ringY - 18 + 'px';
+  ring.style.left = ringX + 'px';
+  ring.style.top = ringY + 'px';
   requestAnimationFrame(animateRing);
 }
 animateRing();
 
-document.querySelectorAll('a, button, .bento-card, .pricing-card, .testimonial-card, .demo-stat, .showcase-card, .faq-question').forEach(el => {
+// ========== FLAME VARIANT ROTATION (every 3s) ==========
+const flameVariants = document.querySelectorAll('.flame-variant');
+// V9 (Sparkle Orbit, index 3) for first 20s, then cycle all
+// Indices: 0=V6, 1=V7, 2=V8, 3=V9, 4=V10, 5=V11
+const flameOrder =    [3,    0,    1,    2,    4,    5];
+const flameDurations = [20000, 3000, 3000, 3000, 3000, 3000];
+let flameIdx = 0;
+if (flameVariants.length > 1) {
+  flameVariants.forEach(v => v.classList.remove('active'));
+  flameVariants[flameOrder[0]].classList.add('active');
+  function nextFlameVariant() {
+    flameVariants[flameOrder[flameIdx]].classList.remove('active');
+    flameIdx = (flameIdx + 1) % flameOrder.length;
+    flameVariants[flameOrder[flameIdx]].classList.add('active');
+    setTimeout(nextFlameVariant, flameDurations[flameIdx]);
+  }
+  setTimeout(nextFlameVariant, flameDurations[0]);
+}
+
+document.querySelectorAll('a, button, .bento-card, .pricing-card, .testimonial-card, .demo-stat, .showcase-card, .faq-question, .carousel-3d').forEach(el => {
   el.addEventListener('mouseenter', () => { dot.classList.add('hovering'); ring.classList.add('hovering'); });
   el.addEventListener('mouseleave', () => { dot.classList.remove('hovering'); ring.classList.remove('hovering'); });
 });
@@ -2770,6 +3917,125 @@ function startTerminalTyping() {
 }
 // Auto-start if V4 is active
 if (document.querySelector('.hero-v4.active')) startTerminalTyping();
+
+// ========== VIDEO EXPANDED OVERLAY ==========
+function openVideoOverlay(iframeSrc, title) {
+  const bg = document.getElementById('videoOverlayBg');
+  const panel = document.getElementById('videoExpanded');
+  const iframe = document.getElementById('veIframe');
+  const titleEl = document.getElementById('veTitle');
+  const muteBtn = document.getElementById('veMute');
+
+  // Build expanded iframe URL with controls + sound ON
+  const expandedSrc = iframeSrc
+    .replace('controls=false', 'controls=true')
+    .replace(/&?muted=(true|false)/g, '')
+    .replace('autoplay=true', 'autoplay=true&preload=auto');
+  iframe.src = expandedSrc;
+  iframe.style.display = 'block';
+  titleEl.textContent = title || 'Video Preview';
+  muteBtn.textContent = '🔊';
+  bg.classList.add('open');
+  panel.classList.add('open');
+  if (carousel3dTimer) clearInterval(carousel3dTimer);
+}
+
+function closeVideoOverlay() {
+  const bg = document.getElementById('videoOverlayBg');
+  const panel = document.getElementById('videoExpanded');
+  const iframe = document.getElementById('veIframe');
+  bg.classList.remove('open');
+  panel.classList.remove('open');
+  setTimeout(() => { iframe.src = ''; iframe.style.display = 'none'; }, 400);
+  resetCarouselTimer();
+}
+
+function toggleVideoMute() {
+  const btn = document.getElementById('veMute');
+  const iframe = document.getElementById('veIframe');
+  // Toggle muted param in iframe src
+  if (iframe.src.includes('muted=false')) {
+    iframe.src = iframe.src.replace('muted=false', 'muted=true');
+    btn.textContent = '🔇';
+  } else {
+    iframe.src = iframe.src.replace('muted=true', 'muted=false');
+    btn.textContent = '🔊';
+  }
+}
+
+function toggleVideoFullscreen() {
+  const screen = document.querySelector('.ve-screen');
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else {
+    screen.requestFullscreen().catch(() => {});
+  }
+}
+
+// Attach click listeners to carousel items
+document.querySelectorAll('.carousel-3d-item').forEach(item => {
+  item.addEventListener('click', () => {
+    if (!item.getAttribute('data-pos') || item.getAttribute('data-pos') !== 'front') return;
+    const iframe = item.querySelector('iframe');
+    const label = item.querySelector('.device-label');
+    if (iframe && iframe.src) {
+      openVideoOverlay(iframe.src, label?.textContent || 'Video');
+    }
+  });
+});
+
+// Close on Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeVideoOverlay();
+});
+
+// ========== GALLERY STYLE SWITCHER ==========
+function setGallery(style) {
+  const carousel = document.getElementById('carousel3d');
+  if (!carousel) return;
+  carousel.classList.remove('gallery-stacked', 'gallery-cube', 'gallery-coverflow');
+  if (style !== 'carousel') carousel.classList.add('gallery-' + style);
+  document.querySelectorAll('.debug-btn[data-gallery]').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.debug-btn[data-gallery="${style}"]`)?.classList.add('active');
+}
+
+// ========== 3D CAROUSEL ==========
+let carousel3dIndex = 0;
+let carousel3dTimer = null;
+const positions = ['front', 'right', 'back', 'left'];
+
+function updateCarousel3d() {
+  const items = document.querySelectorAll('.carousel-3d-item');
+  const dots = document.querySelectorAll('.c3d-dot');
+  items.forEach((item, i) => {
+    const offset = (i - carousel3dIndex + 4) % 4;
+    item.setAttribute('data-pos', positions[offset]);
+    item.classList.toggle('active', offset === 0);
+  });
+  dots.forEach((d, i) => d.classList.toggle('active', i === carousel3dIndex));
+}
+
+function goToSlide3d(idx) {
+  carousel3dIndex = idx;
+  updateCarousel3d();
+  resetCarouselTimer();
+}
+
+function nextSlide3d() {
+  carousel3dIndex = (carousel3dIndex + 1) % 4;
+  updateCarousel3d();
+}
+
+function resetCarouselTimer() {
+  if (carousel3dTimer) clearInterval(carousel3dTimer);
+  carousel3dTimer = setInterval(nextSlide3d, 5000);
+}
+
+// Init carousel
+if (document.getElementById('carousel3d')) {
+  updateCarousel3d();
+  resetCarouselTimer();
+}
 
 // ========== SHOWCASE HORIZONTAL SCROLL DOTS ==========
 const showcaseWrapper = document.getElementById('showcaseTrack');

@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Superhot — Welcome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #08080c;
+  --bg-chat: #0e0e14;
+  --bg-bubble: #16161f;
+  --bg-bubble-user: #6366f1;
+  --bg-option: rgba(99, 102, 241, 0.08);
+  --bg-option-hover: rgba(99, 102, 241, 0.18);
+  --bg-option-active: rgba(99, 102, 241, 0.95);
+  --border: rgba(255,255,255,0.06);
+  --border-option: rgba(99, 102, 241, 0.25);
+  --text: #ffffff;
+  --text-soft: #a0a0b8;
+  --text-muted: #55556a;
+  --accent: #6366f1;
+  --accent-light: #818cf8;
+  --pink: #ec4899;
+  --green: #22c55e;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', -apple-system, sans-serif;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+
+/* ===== LAYOUT ===== */
+.onboarding {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 680px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* ===== TOP BAR ===== */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+.top-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bot-avatar {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--pink));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 0 20px rgba(99,102,241,0.3);
+  position: relative;
+}
+.bot-avatar::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; right: -1px;
+  width: 12px; height: 12px;
+  background: var(--green);
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+}
+.bot-info h3 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+}
+.bot-info span {
+  font-size: 12px;
+  color: var(--green);
+  display: flex; align-items: center; gap: 4px;
+}
+.top-bar-right {
+  display: flex; align-items: center; gap: 16px;
+}
+.skip-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px; font-family: var(--font-body);
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.skip-btn:hover { color: var(--text-soft); border-color: rgba(255,255,255,0.12); }
+
+/* ===== PROGRESS ===== */
+.progress-wrap {
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+.progress-bar {
+  height: 3px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--pink));
+  border-radius: 3px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 0%;
+  box-shadow: 0 0 12px rgba(99,102,241,0.4);
+}
+.progress-label {
+  display: flex; justify-content: space-between;
+  padding: 8px 0 0;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* ===== CHAT AREA ===== */
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 24px 120px;
+  scroll-behavior: smooth;
+}
+.chat-area::-webkit-scrollbar { width: 4px; }
+.chat-area::-webkit-scrollbar-track { background: transparent; }
+.chat-area::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+
+/* ===== MESSAGES ===== */
+.msg {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: msgIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.msg.user {
+  flex-direction: row-reverse;
+}
+@keyframes msgIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+.msg-avatar {
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  margin-top: 2px;
+}
+.msg:not(.user) .msg-avatar {
+  background: linear-gradient(135deg, var(--accent), var(--pink));
+}
+.msg.user .msg-avatar {
+  background: rgba(255,255,255,0.1);
+  font-size: 13px;
+}
+.msg-body {
+  max-width: 85%;
+}
+.bubble {
+  padding: 14px 18px;
+  border-radius: 18px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.msg:not(.user) .bubble {
+  background: var(--bg-bubble);
+  border-bottom-left-radius: 6px;
+  border: 1px solid var(--border);
+}
+.msg.user .bubble {
+  background: var(--bg-bubble-user);
+  border-bottom-right-radius: 6px;
+}
+.bubble strong {
+  color: var(--accent-light);
+  font-weight: 600;
+}
+.msg.user .bubble strong { color: #fff; }
+
+/* ===== TYPING INDICATOR ===== */
+.typing {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  opacity: 0;
+  animation: msgIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.typing .msg-avatar {
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--pink));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.typing-dots {
+  display: flex; gap: 4px; align-items: center;
+  padding: 14px 18px;
+  background: var(--bg-bubble);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  border-bottom-left-radius: 6px;
+}
+.typing-dots span {
+  width: 7px; height: 7px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  animation: dotPulse 1.2s ease-in-out infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dotPulse {
+  0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); }
+  30% { opacity: 1; transform: scale(1); }
+}
+
+/* ===== OPTIONS ===== */
+.options-wrap {
+  opacity: 0;
+  animation: optionsIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+}
+@keyframes optionsIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+.options-grid.grid-2x2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.opt-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--bg-option);
+  border: 1px solid var(--border-option);
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+.opt-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(236,72,153,0.05));
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.opt-btn:hover {
+  background: var(--bg-option-hover);
+  border-color: rgba(99, 102, 241, 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(99,102,241,0.15);
+}
+.opt-btn:hover::before { opacity: 1; }
+.opt-btn:active { transform: translateY(0) scale(0.98); }
+.opt-btn .opt-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.opt-btn .opt-text {
+  position: relative;
+  z-index: 1;
+}
+.opt-btn .opt-text .opt-label {
+  font-weight: 500;
+  font-size: 14px;
+}
+.opt-btn .opt-text .opt-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.opt-btn.selected {
+  background: var(--bg-option-active) !important;
+  border-color: var(--accent) !important;
+  transform: scale(0.97);
+}
+.opt-btn.selected .opt-desc { color: rgba(255,255,255,0.7) !important; }
+
+/* ===== VIDEO CARD ===== */
+.video-card {
+  margin: 4px 0 8px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #000;
+  position: relative;
+}
+.video-card video {
+  width: 100%;
+  display: block;
+  border-radius: 15px;
+  max-height: 220px;
+  object-fit: cover;
+}
+.video-overlay {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px;
+  background: linear-gradient(transparent 40%, rgba(0,0,0,0.85));
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.video-overlay:hover { background: linear-gradient(transparent 30%, rgba(0,0,0,0.9)); }
+.video-play-btn {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 54px; height: 54px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(12px);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.video-play-btn::after {
+  content: '';
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: 8px 0 8px 14px;
+  border-color: transparent transparent transparent #fff;
+  margin-left: 3px;
+}
+.video-overlay:hover .video-play-btn {
+  background: rgba(99,102,241,0.6);
+  transform: translate(-50%, -50%) scale(1.1);
+}
+.video-card.playing .video-overlay { opacity: 0; pointer-events: none; }
+.video-meta {
+  display: flex; align-items: center; gap: 10px;
+}
+.video-meta-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--pink));
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+}
+.video-meta-info {
+  font-size: 12px;
+}
+.video-meta-info .name { font-weight: 600; color: #fff; }
+.video-meta-info .role { color: rgba(255,255,255,0.6); }
+.video-duration {
+  position: absolute;
+  top: 12px; right: 12px;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* ===== AMBASSADOR CARD ===== */
+.ambassador-card {
+  background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(236,72,153,0.08));
+  border: 1px solid rgba(99,102,241,0.25);
+  border-radius: 16px;
+  padding: 20px;
+  margin: 4px 0 8px;
+}
+.ambassador-card h4 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--accent-light), var(--pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.ambassador-perks {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ambassador-perks li {
+  font-size: 13px;
+  color: var(--text-soft);
+  display: flex; align-items: center; gap: 8px;
+}
+.ambassador-perks li::before {
+  content: '✦';
+  color: var(--accent-light);
+  font-size: 11px;
+}
+
+/* ===== CONFETTI ===== */
+.confetti-container {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  overflow: hidden;
+}
+.confetti-piece {
+  position: absolute;
+  width: 8px; height: 8px;
+  top: -10px;
+  animation: confettiFall 3s ease-in forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg) scale(0.3); opacity: 0; }
+}
+
+/* ===== COMPLETION SCREEN ===== */
+.completion {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+  height: 100%;
+  opacity: 0;
+  animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.completion.active { display: flex; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.completion-icon {
+  width: 80px; height: 80px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--accent), var(--pink));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  margin-bottom: 24px;
+  box-shadow: 0 0 40px rgba(99,102,241,0.3), 0 0 80px rgba(236,72,153,0.15);
+  animation: iconPulse 2s ease-in-out infinite;
+}
+@keyframes iconPulse {
+  0%, 100% { box-shadow: 0 0 40px rgba(99,102,241,0.3), 0 0 80px rgba(236,72,153,0.15); }
+  50% { box-shadow: 0 0 60px rgba(99,102,241,0.4), 0 0 100px rgba(236,72,153,0.2); }
+}
+.completion h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+.completion p {
+  color: var(--text-soft);
+  font-size: 15px;
+  max-width: 400px;
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+.completion-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 32px;
+  background: linear-gradient(135deg, var(--accent), var(--pink));
+  border: none;
+  border-radius: 14px;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 24px rgba(99,102,241,0.3);
+}
+.completion-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 32px rgba(99,102,241,0.4);
+}
+
+/* ===== GLOW EFFECTS ===== */
+.glow-top {
+  position: fixed;
+  top: -200px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 400px;
+  background: radial-gradient(ellipse, rgba(99,102,241,0.12) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+.glow-bottom {
+  position: fixed;
+  bottom: -200px; right: -100px;
+  width: 500px; height: 400px;
+  background: radial-gradient(ellipse, rgba(236,72,153,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== GRAIN ===== */
+.grain {
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+/* ===== MULTI-SELECT HINT ===== */
+.multi-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+
+/* ===== SLIDER ===== */
+.slider-wrap {
+  margin-top: 8px;
+}
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.slider-track {
+  position: relative;
+  height: 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.slider-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--pink));
+  border-radius: 6px;
+  width: 33%;
+  transition: width 0.2s;
+}
+.slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: 33%;
+  transform: translate(-50%, -50%);
+  width: 20px; height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(99,102,241,0.4);
+  cursor: grab;
+  transition: left 0.2s, box-shadow 0.2s;
+}
+.slider-thumb:hover { box-shadow: 0 0 20px rgba(99,102,241,0.6); }
+.slider-value {
+  text-align: center;
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-light), var(--pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.slider-confirm {
+  display: block;
+  margin: 16px auto 0;
+  padding: 10px 28px;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.slider-confirm:hover { background: var(--accent-light); transform: translateY(-1px); }
+</style>
+</head>
+<body>
+
+<div class="glow-top"></div>
+<div class="glow-bottom"></div>
+<div class="grain"></div>
+
+<div class="onboarding" id="app">
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <div class="bot-avatar">S</div>
+      <div class="bot-info">
+        <h3>Superhot</h3>
+        <span><span style="display:inline-block;width:6px;height:6px;background:var(--green);border-radius:50;margin-right:3px"></span> online</span>
+      </div>
+    </div>
+    <div class="top-bar-right">
+      <button class="skip-btn" onclick="skipSurvey()">Uberspringen</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label">
+      <span id="progressStep">Setup</span>
+      <span id="progressCount">0 / 7</span>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat-area" id="chat"></div>
+
+  <!-- COMPLETION -->
+  <div class="completion" id="completion">
+    <div class="completion-icon">🚀</div>
+    <h2>Du bist startklar!</h2>
+    <p>Wir haben dein Setup personalisiert. Dein Dashboard wartet — lass uns Websites bauen und Kunden finden.</p>
+    <button class="completion-btn" onclick="alert('Launch Dashboard!')">
+      Let's go <span style="font-size:18px">→</span>
+    </button>
+  </div>
+</div>
+
+<div class="confetti-container" id="confetti"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const STEPS = [
+  // ---- Step 0: WELCOME (bot messages only, auto-advance to Q1) ----
+  {
+    type: 'intro',
+    botMessages: [
+      'Hey! Willkommen bei <strong>Superhot</strong> 🔥',
+      'Ich stelle dir kurz ein paar Fragen, damit wir dein Dashboard perfekt einrichten können.',
+      'Dauert nur 2 Minuten — versprochen.'
+    ],
+  },
+  // ---- Step 1: QUESTION — Rolle ----
+  {
+    type: 'question',
+    stepNum: 1,
+    botMessages: ['Also — <strong>was beschreibt dich am besten?</strong>'],
+    options: [
+      { icon: '🎨', label: 'Solo-Webdesigner', desc: 'Ich mach alles selbst' },
+      { icon: '🏢', label: 'Agentur', desc: '2–10 Leute im Team' },
+      { icon: '💻', label: 'Freelancer / Berater', desc: 'Digital unterwegs' },
+      { icon: '🚀', label: 'Gründer / Startup', desc: 'Baue gerade was auf' },
+    ],
+    grid: true,
+  },
+  // ---- Step 2: VIDEO — Intro Clip ----
+  {
+    type: 'video',
+    botMessages: ['Nice! Schau mal, so arbeitet Lisa — sie war genau in deiner Situation:'],
+    video: {
+      src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+      poster: '',
+      duration: '0:42',
+      name: 'Lisa Hartmann',
+      role: 'Solo-Designerin → 5 Websites/Tag',
+      initials: 'LH',
+    },
+  },
+  // ---- Step 3: QUESTION — Biggest Pain ----
+  {
+    type: 'question',
+    stepNum: 2,
+    botMessages: ['Okay — und <strong>was ist gerade dein größtes Problem?</strong>'],
+    options: [
+      { icon: '😩', label: 'Kunden finden', desc: 'Akquise frisst meine Zeit' },
+      { icon: '⏰', label: 'Websites dauern zu lang', desc: 'Tage pro Projekt' },
+      { icon: '💸', label: 'Zu viele Tools', desc: 'Abo-Chaos, zu teuer' },
+      { icon: '📈', label: 'Will skalieren', desc: 'Aber weiß nicht wie' },
+    ],
+    grid: true,
+  },
+  // ---- Step 4: VIDEO — Pain Solution ----
+  {
+    type: 'video',
+    botMessages: ['Kenne ich! Das ging Markus genauso — schau was er gemacht hat:'],
+    video: {
+      src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+      poster: '',
+      duration: '0:38',
+      name: 'Markus Bauer',
+      role: 'Von 2 auf 14 Kunden in 2 Wochen',
+      initials: 'MB',
+    },
+  },
+  // ---- Step 5: QUESTION — Websites pro Monat ----
+  {
+    type: 'question',
+    stepNum: 3,
+    botMessages: ['Wie viele <strong>Kunden-Websites</strong> baust du aktuell pro Monat?'],
+    options: [
+      { icon: '🌱', label: 'Noch keine', desc: 'Ich starte gerade erst' },
+      { icon: '🔨', label: '1 – 3 pro Monat', desc: 'Läuft, aber langsam' },
+      { icon: '⚡', label: '4 – 10 pro Monat', desc: 'Gutes Tempo' },
+      { icon: '🔥', label: '10+ pro Monat', desc: 'Maschine!' },
+    ],
+    grid: false,
+  },
+  // ---- Step 6: QUESTION — Preisvorstellung ----
+  {
+    type: 'slider',
+    stepNum: 4,
+    botMessages: [
+      'Cool! Und was <strong>verlangst du pro Website</strong> von deinen Kunden?',
+      'Zieh den Regler dahin, wo du gerade stehst:'
+    ],
+    slider: {
+      min: 0, max: 5000, step: 100, default: 500,
+      labels: ['€0', '€5.000+'],
+      format: v => v >= 5000 ? '€5.000+' : `€${v.toLocaleString('de-DE')}`,
+    },
+  },
+  // ---- Step 7: VIDEO — Revenue ----
+  {
+    type: 'video',
+    botMessages: ['Egal wo du stehst — Tim hat bei €300 angefangen und ist jetzt hier:'],
+    video: {
+      src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
+      poster: '',
+      duration: '0:55',
+      name: 'Tim Schröder',
+      role: '€300 → €2.500 pro Website',
+      initials: 'TS',
+    },
+  },
+  // ---- Step 8: QUESTION — Welche Module? ----
+  {
+    type: 'question',
+    stepNum: 5,
+    botMessages: ['Welche <strong>Module</strong> interessieren dich am meisten?', 'Du kannst mehrere auswählen:'],
+    options: [
+      { icon: '⚡', label: 'AI Website Builder', desc: 'Websites in Sekunden' },
+      { icon: '🤖', label: 'AI Sales Agents', desc: 'Automatische Kundenakquise' },
+      { icon: '📸', label: 'AI Foto-Studio', desc: 'Bilder generieren' },
+      { icon: '📊', label: 'CRM & Rechnungen', desc: 'Business verwalten' },
+    ],
+    multi: true,
+    grid: true,
+  },
+  // ---- Step 9: QUESTION — Umsatzziel ----
+  {
+    type: 'question',
+    stepNum: 6,
+    botMessages: ['Fast geschafft! Was ist dein <strong>monatliches Umsatzziel</strong> mit Webdesign?'],
+    options: [
+      { icon: '🌱', label: '€500 – €1.000', desc: 'Netter Nebenverdienst' },
+      { icon: '💰', label: '€1.000 – €3.000', desc: 'Solides Einkommen' },
+      { icon: '🚀', label: '€3.000 – €10.000', desc: 'Vollzeit-Level' },
+      { icon: '👑', label: '€10.000+', desc: 'Agency-Mode' },
+    ],
+    grid: true,
+  },
+  // ---- Step 10: VIDEO + AMBASSADOR ----
+  {
+    type: 'ambassador',
+    stepNum: 7,
+    botMessages: [
+      'Letzte Frage! Hast du Bock, <strong>Superhot Ambassador</strong> zu werden?',
+      'Empfiehl uns weiter und kassiere dafür:'
+    ],
+    video: {
+      src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+      poster: '',
+      duration: '0:31',
+      name: 'Sarah Weber',
+      role: 'Ambassador seit Tag 1',
+      initials: 'SW',
+    },
+    perks: [
+      '3 Monate Pro — komplett kostenlos',
+      'Ambassador Badge in deinem Profil',
+      'Early Access auf alle neuen Features',
+      'Revenue Share: 20% recurring pro Empfehlung',
+      'Exklusive Ambassador-Community',
+    ],
+    options: [
+      { icon: '🔥', label: 'Ja, ich bin dabei!', desc: 'Ambassador werden' },
+      { icon: '🤔', label: 'Vielleicht später', desc: 'Kann ich jederzeit aktivieren' },
+    ],
+  },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentStep = 0;
+let answers = {};
+const chat = document.getElementById('chat');
+const progressFill = document.getElementById('progressFill');
+const progressStep = document.getElementById('progressStep');
+const progressCount = document.getElementById('progressCount');
+const totalQuestions = 7;
+let answeredQuestions = 0;
+
+// ============================================================
+// HELPERS
+// ============================================================
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function scrollBottom() {
+  requestAnimationFrame(() => {
+    chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
+  });
+}
+
+function updateProgress() {
+  const pct = (answeredQuestions / totalQuestions) * 100;
+  progressFill.style.width = pct + '%';
+  progressCount.textContent = `${answeredQuestions} / ${totalQuestions}`;
+  const labels = ['Setup', 'Dein Profil', 'Dein Business', 'Deine Tools', 'Dein Ziel', 'Fast fertig', 'Ambassador', 'Fertig!'];
+  progressStep.textContent = labels[Math.min(answeredQuestions, labels.length - 1)];
+}
+
+function addTyping() {
+  const el = document.createElement('div');
+  el.className = 'typing';
+  el.id = 'typing';
+  el.innerHTML = `<div class="msg-avatar">S</div><div class="typing-dots"><span></span><span></span><span></span></div>`;
+  chat.appendChild(el);
+  scrollBottom();
+  return el;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function addBotMsg(html) {
+  const el = document.createElement('div');
+  el.className = 'msg';
+  el.innerHTML = `<div class="msg-avatar">S</div><div class="msg-body"><div class="bubble">${html}</div></div>`;
+  chat.appendChild(el);
+  scrollBottom();
+}
+
+function addUserMsg(html) {
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.innerHTML = `<div class="msg-avatar">👤</div><div class="msg-body"><div class="bubble">${html}</div></div>`;
+  chat.appendChild(el);
+  scrollBottom();
+}
+
+function addVideoCard(v) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg';
+  wrap.innerHTML = `
+    <div class="msg-avatar">S</div>
+    <div class="msg-body">
+      <div class="video-card" id="vc-${Date.now()}">
+        <video preload="metadata" playsinline muted src="${v.src}" poster="${v.poster || ''}"></video>
+        <div class="video-duration">${v.duration}</div>
+        <div class="video-overlay" onclick="toggleVideo(this)">
+          <div class="video-play-btn"></div>
+          <div class="video-meta">
+            <div class="video-meta-avatar">${v.initials}</div>
+            <div class="video-meta-info">
+              <div class="name">${v.name}</div>
+              <div class="role">${v.role}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  chat.appendChild(wrap);
+  scrollBottom();
+}
+
+function addAmbassadorCard(perks) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg';
+  wrap.innerHTML = `
+    <div class="msg-avatar">S</div>
+    <div class="msg-body">
+      <div class="ambassador-card">
+        <h4>🏆 Ambassador Programm</h4>
+        <ul class="ambassador-perks">
+          ${perks.map(p => `<li>${p}</li>`).join('')}
+        </ul>
+      </div>
+    </div>`;
+  chat.appendChild(wrap);
+  scrollBottom();
+}
+
+function addOptions(step) {
+  const wrap = document.createElement('div');
+  wrap.className = 'options-wrap';
+  const isMulti = step.multi;
+  const grid = step.grid ? 'grid-2x2' : '';
+  let html = `<div class="options-grid ${grid}">`;
+  step.options.forEach((o, i) => {
+    html += `
+      <button class="opt-btn" data-idx="${i}" onclick="pickOption(this, ${currentStep}, ${isMulti ? 'true' : 'false'})">
+        <span class="opt-icon">${o.icon}</span>
+        <span class="opt-text">
+          <span class="opt-label">${o.label}</span>
+          ${o.desc ? `<span class="opt-desc">${o.desc}</span>` : ''}
+        </span>
+      </button>`;
+  });
+  html += '</div>';
+  if (isMulti) html += '<div class="multi-hint">Mehrere Antworten möglich — klick auf Weiter wenn du fertig bist</div>';
+  wrap.innerHTML = html;
+  chat.appendChild(wrap);
+  scrollBottom();
+  return wrap;
+}
+
+function addSlider(step) {
+  const s = step.slider;
+  const wrap = document.createElement('div');
+  wrap.className = 'options-wrap';
+  wrap.innerHTML = `
+    <div class="slider-wrap">
+      <div class="slider-labels"><span>${s.labels[0]}</span><span>${s.labels[1]}</span></div>
+      <div class="slider-track" id="sliderTrack">
+        <div class="slider-fill" id="sliderFill"></div>
+        <div class="slider-thumb" id="sliderThumb"></div>
+      </div>
+      <div class="slider-value" id="sliderValue">${s.format(s.default)}</div>
+      <button class="slider-confirm" onclick="confirmSlider()">Weiter →</button>
+    </div>`;
+  chat.appendChild(wrap);
+  scrollBottom();
+
+  // Slider interaction
+  const track = wrap.querySelector('#sliderTrack');
+  const fill = wrap.querySelector('#sliderFill');
+  const thumb = wrap.querySelector('#sliderThumb');
+  const valEl = wrap.querySelector('#sliderValue');
+  let val = s.default;
+
+  function setVal(clientX) {
+    const rect = track.getBoundingClientRect();
+    let pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    val = Math.round((s.min + pct * (s.max - s.min)) / s.step) * s.step;
+    val = Math.max(s.min, Math.min(s.max, val));
+    const displayPct = ((val - s.min) / (s.max - s.min)) * 100;
+    fill.style.width = displayPct + '%';
+    thumb.style.left = displayPct + '%';
+    valEl.textContent = s.format(val);
+  }
+
+  // Set initial
+  const initPct = ((s.default - s.min) / (s.max - s.min)) * 100;
+  fill.style.width = initPct + '%';
+  thumb.style.left = initPct + '%';
+
+  let dragging = false;
+  thumb.addEventListener('mousedown', () => dragging = true);
+  track.addEventListener('mousedown', e => { dragging = true; setVal(e.clientX); });
+  document.addEventListener('mousemove', e => { if (dragging) setVal(e.clientX); });
+  document.addEventListener('mouseup', () => dragging = false);
+  // Touch
+  thumb.addEventListener('touchstart', () => dragging = true);
+  track.addEventListener('touchstart', e => { dragging = true; setVal(e.touches[0].clientX); });
+  document.addEventListener('touchmove', e => { if (dragging) setVal(e.touches[0].clientX); });
+  document.addEventListener('touchend', () => dragging = false);
+
+  window._sliderVal = () => val;
+  window._sliderFormat = s.format;
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+let multiSelected = new Set();
+
+function pickOption(btn, stepIdx, isMulti) {
+  const step = STEPS[stepIdx];
+
+  if (isMulti) {
+    btn.classList.toggle('selected');
+    const idx = parseInt(btn.dataset.idx);
+    if (multiSelected.has(idx)) multiSelected.delete(idx);
+    else multiSelected.add(idx);
+
+    // Add/update confirm button
+    let confirmBtn = btn.closest('.options-wrap').querySelector('.multi-confirm');
+    if (!confirmBtn && multiSelected.size > 0) {
+      confirmBtn = document.createElement('button');
+      confirmBtn.className = 'slider-confirm multi-confirm';
+      confirmBtn.textContent = 'Weiter →';
+      confirmBtn.onclick = () => {
+        const labels = [...multiSelected].map(i => step.options[i].label);
+        addUserMsg(labels.map(l => `<strong>${l}</strong>`).join(', '));
+        disableOptions(btn.closest('.options-wrap'));
+        answeredQuestions++;
+        updateProgress();
+        multiSelected.clear();
+        setTimeout(() => advanceStep(), 400);
+      };
+      btn.closest('.options-wrap').appendChild(confirmBtn);
+    }
+    if (multiSelected.size === 0 && confirmBtn) confirmBtn.remove();
+    return;
+  }
+
+  // Single select
+  btn.classList.add('selected');
+  addUserMsg(`<strong>${step.options[btn.dataset.idx].label}</strong>`);
+  disableOptions(btn.closest('.options-wrap'));
+  answeredQuestions++;
+  updateProgress();
+  setTimeout(() => advanceStep(), 400);
+}
+
+function confirmSlider() {
+  const val = window._sliderVal();
+  addUserMsg(`<strong>${window._sliderFormat(val)}</strong> pro Website`);
+  const wrap = document.querySelector('.options-wrap:last-of-type');
+  if (wrap) disableOptions(wrap);
+  answeredQuestions++;
+  updateProgress();
+  setTimeout(() => advanceStep(), 400);
+}
+
+function disableOptions(wrap) {
+  if (!wrap) return;
+  wrap.querySelectorAll('.opt-btn').forEach(b => {
+    b.style.pointerEvents = 'none';
+    if (!b.classList.contains('selected')) b.style.opacity = '0.3';
+  });
+  const sc = wrap.querySelector('.slider-confirm');
+  if (sc) { sc.style.pointerEvents = 'none'; sc.style.opacity = '0.4'; }
+  const st = wrap.querySelector('.slider-wrap');
+  if (st) st.style.pointerEvents = 'none';
+}
+
+function toggleVideo(overlay) {
+  const card = overlay.closest('.video-card');
+  const video = card.querySelector('video');
+  if (video.paused) {
+    video.muted = false;
+    video.play();
+    card.classList.add('playing');
+  } else {
+    video.pause();
+    card.classList.remove('playing');
+  }
+}
+
+function fireConfetti() {
+  const container = document.getElementById('confetti');
+  const colors = ['#6366f1', '#ec4899', '#22c55e', '#f59e0b', '#818cf8', '#f472b6'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.animationDelay = Math.random() * 1.5 + 's';
+    piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.width = (5 + Math.random() * 8) + 'px';
+    piece.style.height = (5 + Math.random() * 8) + 'px';
+    container.appendChild(piece);
+  }
+  setTimeout(() => container.innerHTML = '', 4000);
+}
+
+// ============================================================
+// STEP ENGINE
+// ============================================================
+async function runStep(idx) {
+  const step = STEPS[idx];
+  if (!step) {
+    // DONE
+    await delay(500);
+    document.querySelector('.chat-area').style.display = 'none';
+    document.querySelector('.progress-wrap').style.display = 'none';
+    const comp = document.getElementById('completion');
+    comp.classList.add('active');
+    fireConfetti();
+    return;
+  }
+
+  // Bot messages
+  for (const msg of step.botMessages) {
+    addTyping();
+    await delay(600 + Math.random() * 400);
+    removeTyping();
+    addBotMsg(msg);
+    await delay(200);
+  }
+
+  // Type-specific content
+  if (step.type === 'intro') {
+    await delay(800);
+    advanceStep();
+    return;
+  }
+
+  if (step.type === 'video') {
+    await delay(300);
+    addVideoCard(step.video);
+    // Auto-advance after a short pause
+    await delay(1800);
+    advanceStep();
+    return;
+  }
+
+  if (step.type === 'question') {
+    await delay(200);
+    addOptions(step);
+  }
+
+  if (step.type === 'slider') {
+    await delay(200);
+    addSlider(step);
+  }
+
+  if (step.type === 'ambassador') {
+    await delay(300);
+    addVideoCard(step.video);
+    await delay(600);
+    addAmbassadorCard(step.perks);
+    await delay(400);
+    addOptions(step);
+  }
+}
+
+function advanceStep() {
+  currentStep++;
+  runStep(currentStep);
+}
+
+function skipSurvey() {
+  document.querySelector('.chat-area').style.display = 'none';
+  document.querySelector('.progress-wrap').style.display = 'none';
+  const comp = document.getElementById('completion');
+  comp.classList.add('active');
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+updateProgress();
+runStep(0);
+</script>
+
+</body>
+</html>
